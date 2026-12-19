@@ -80,7 +80,7 @@
 
   <div class="controls">
     <button class="btn" id="btn-replay" type="button">↻ Replay</button>
-    <a class="btn next" id="btn-next" href="next-page.html">Next →</a>
+    <a class="btn next" id="btn-next" href="lily.html">Next →</a>
     <button class="btn" id="btn-back" type="button" onclick="history.back()">← Back</button>
   </div>
 
@@ -98,7 +98,7 @@ const hudEq = document.getElementById('hud-eq');
 const progFill = document.getElementById('prog-fill');
 
 const params = new URLSearchParams(window.location.search);
-const nextUrl = params.get('next') || 'next-page.html';
+const nextUrl = params.get('next') || 'lily.html';
 const btnNext = document.getElementById('btn-next');
 if (btnNext) {
   btnNext.href = nextUrl;
@@ -115,11 +115,11 @@ let startTime = performance.now();
 let userYaw = 0, userPitch = 0, zoom = 1.0;
 let dragging = false, lastX = 0, lastY = 0;
 
+let dpr = 1;
 function resize() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = window.innerWidth * dpr;
-  canvas.height = window.innerHeight * dpr;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(window.innerWidth * dpr);
+  canvas.height = Math.round(window.innerHeight * dpr);
 }
 window.addEventListener('resize', resize);
 resize();
@@ -417,6 +417,8 @@ function proj(p, yaw, pitch, target, dist, fov, w, h) {
 
 function render(now) {
   const w = window.innerWidth, h = window.innerHeight;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
   const t = Math.min(DURATION, (now - startTime) / 1000);
   const pAll = t / DURATION;
 
