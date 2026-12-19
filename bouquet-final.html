@@ -26,6 +26,7 @@
       overflow: hidden;
       user-select: none;
     }
+    /* ছবির চারপাশে হালকা অন্ধকার ভিগনেট, যাতে ফুল আরও উজ্জ্বল লাগে */
     body::after {
       content: "";
       position: fixed;
@@ -34,7 +35,13 @@
       background: radial-gradient(ellipse at 50% 55%, transparent 45%, rgba(4, 2, 6, 0.75) 100%);
       z-index: 5;
     }
-    canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
     canvas:active { cursor: grabbing; }
 
     .nav {
@@ -63,6 +70,7 @@
     button:hover { background: rgba(244, 163, 189, 0.16); border-color: var(--gold); }
     button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
+    /* মেসেজ: ওপরে মাঝখানে, ফুলের মাথার ওপরের খালি জায়গায় */
     .message-box {
       position: fixed;
       top: 64px;
@@ -101,6 +109,7 @@
     .word.from-right { transform: translateX(24px); }
     .word.visible { opacity: 1; transform: translateX(0); filter: blur(0); }
 
+    /* শেষ লাইন: গোলাপি-সোনালি কাচের কার্ড */
     .message-text.final-card {
       background: linear-gradient(135deg, rgba(244, 163, 189, 0.18), rgba(18, 8, 16, 0.78));
       backdrop-filter: blur(14px);
@@ -235,6 +244,7 @@
 
     startMessages();
 
+    // -------- 3D Lily Bouquet ও ৪টি প্রজাপতি --------
     const canvas = document.getElementById("c");
     const ctx = canvas.getContext("2d", { alpha: false });
     const hudRot = document.getElementById("hudRot");
@@ -484,15 +494,36 @@
     resize();
 
     let drag = false, lastX = 0, lastY = 0, userYaw = 0, userTilt = 0.46, zoom = 1.0, paused = false;
-    canvas.addEventListener("pointerdown", (e) => { drag = true; lastX = e.clientX; lastY = e.clientY; });
-    window.addEventListener("pointerup", () => { drag = false; });
-    window.addEventListener("pointermove", (e) => {
-      if (!drag) return;
-      userYaw += (e.clientX - lastX) * 0.008;
-      userTilt = clamp(userTilt + (e.clientY - lastY) * 0.006, 0.05, 1.25);
+    let velYaw = 0, velTilt = 0;
+
+    canvas.addEventListener("pointerdown", (e) => {
+      drag = true;
       lastX = e.clientX;
       lastY = e.clientY;
+      velYaw = 0;
+      velTilt = 0;
+      canvas.setPointerCapture?.(e.pointerId);
     });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      velYaw = dx * 0.008;
+      velTilt = dy * 0.006;
+      userYaw += velYaw;
+      userTilt = clamp(userTilt + velTilt, 0.05, 1.25);
+    });
+    function endDrag(e) {
+      drag = false;
+      if (e && canvas.hasPointerCapture?.(e.pointerId)) {
+        canvas.releasePointerCapture(e.pointerId);
+      }
+    }
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
+
     canvas.addEventListener("wheel", (e) => {
       e.preventDefault();
       zoom = clamp(zoom - e.deltaY * 0.0008, 0.65, 2.2);
@@ -506,6 +537,8 @@
       start = performance.now();
       userYaw = 0;
       userTilt = 0.46;
+      velYaw = 0;
+      velTilt = 0;
       zoom = 1.0;
       startMessages();
     };
@@ -514,6 +547,13 @@
     function render(now) {
       const elapsed = paused ? (render.lastElapsed || 0) : (now - start) / 1000;
       render.lastElapsed = elapsed;
+
+      if (!drag && !paused) {
+        userYaw += velYaw;
+        userTilt = clamp(userTilt + velTilt, 0.05, 1.25);
+        velYaw *= 0.93;
+        velTilt *= 0.93;
+      }
 
       const introT = clamp(elapsed / 2.8, 0, 1);
       const yaw = elapsed * 0.42 + userYaw;
