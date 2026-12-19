@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lilium Orientalis — Neon Purple 3D</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 44%, #2b094b 0%, #110221 55%, #05000c 100%);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      color: #f5e1ff;
+      user-select: none;
+    }
+    canvas { display: block; width: 100vw; height: 100vh; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    .hud-top {
+      position: fixed; top: 28px; left: 32px; pointer-events: none; z-index: 5;
+    }
+    .hud-top h1 {
+      font-size: clamp(1.1rem, 2.5vw, 1.55rem);
+      letter-spacing: 0.14em; font-weight: 600; color: #f7e9ff;
+      text-shadow: 0 0 18px rgba(200, 80, 255, 0.65);
+    }
+    .hud-top p {
+      font-size: 0.72rem; letter-spacing: 0.12em; color: #b98ce0; margin-top: 4px;
+    }
+    .hud-line {
+      width: 240px; height: 1px; margin-top: 10px;
+      background: linear-gradient(90deg, rgba(200, 80, 255, 0.85), transparent);
+    }
+    .hud-bot {
+      position: fixed; left: 32px; right: 32px; bottom: 26px;
+      pointer-events: none; z-index: 5;
+    }
+    .hud-stage {
+      font-size: 0.78rem; letter-spacing: 0.1em; color: #ff6ad5;
+      text-shadow: 0 0 12px rgba(255, 90, 200, 0.55);
+    }
+    .hud-eq {
+      font-size: 0.68rem; color: #b38bd4; margin-top: 4px; letter-spacing: 0.05em;
+    }
+    .prog-track {
+      width: 100%; height: 3px; margin-top: 10px; border-radius: 999px;
+      background: rgba(90, 35, 130, 0.45); overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #9b4dff, #ff70d9, #ffe8f7);
+      box-shadow: 0 0 12px rgba(255, 110, 220, 0.8);
+    }
+    .controls {
+      position: fixed; top: 26px; right: 28px; z-index: 10;
+      display: flex; gap: 8px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 999px;
+      border: 1px solid rgba(220, 140, 255, 0.35);
+      background: rgba(24, 8, 40, 0.68);
+      color: #f4dcff; font-size: 0.75rem; text-decoration: none; cursor: pointer;
+      backdrop-filter: blur(10px); transition: 0.2s;
+    }
+    .btn:hover { background: rgba(155, 65, 235, 0.42); }
+    .btn.next {
+      background: linear-gradient(135deg, rgba(217, 70, 239, 0.82), rgba(124, 58, 237, 0.82));
+      border-color: rgba(255, 220, 255, 0.55);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <div class="hud-top">
+    <h1>LILIUM ORIENTALIS</h1>
+    <p>3D PARAMETRIC BOTANICAL RECONSTRUCTION // SPECIMEN NO. 04</p>
+    <div class="hud-line"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="btn-replay" type="button">↻ Replay</button>
+    <a class="btn next" id="btn-next" href="next-page.html">Next →</a>
+    <button class="btn" id="btn-back" type="button" onclick="history.back()">← Back</button>
+  </div>
+
+  <div class="hud-bot">
+    <div class="hud-stage" id="hud-stage">STAGE 01 // VASCULAR STEMS &amp; LANCEOLATE FOLIAGE</div>
+    <div class="hud-eq" id="hud-eq">S(u,v) : Bezier Spline Transport + Parallel Venation</div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+  </div>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const hudStage = document.getElementById('hud-stage');
+const hudEq = document.getElementById('hud-eq');
+const progFill = document.getElementById('prog-fill');
+
+const params = new URLSearchParams(window.location.search);
+const nextUrl = params.get('next') || 'next-page.html';
+const btnNext = document.getElementById('btn-next');
+if (btnNext) {
+  btnNext.href = nextUrl;
+  btnNext.addEventListener('click', (e) => {
+    if (window.GiftLoader && !params.get('next')) {
+      e.preventDefault();
+      window.GiftLoader.next();
+    }
+  });
+}
+
+const DURATION = 13.0;
+let startTime = performance.now();
+let userYaw = 0, userPitch = 0, zoom = 1.0;
+let dragging = false, lastX = 0, lastY = 0;
+
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = window.innerWidth * dpr;
+  canvas.height = window.innerHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener('pointerup', () => dragging = false);
+window.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  userYaw += (e.clientX - lastX) * 0.006;
+  userPitch = Math.max(-0.7, Math.min(0.7, userPitch + (e.clientY - lastY) * 0.005));
+  lastX = e.clientX; lastY = e.clientY;
+});
+canvas.addEventListener('wheel', e => {
+  zoom = Math.max(0.65, Math.min(2.0, zoom - e.deltaY * 0.0008));
+}, { passive: true });
+document.getElementById('btn-replay').addEventListener('click', () => { startTime = performance.now(); });
+
+const clamp = (x, a=0, b=1) => Math.max(a, Math.min(b, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const vNorm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; };
+const vCross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const vDot = (a, b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+
+function basisFromDir(dir) {
+  const y = vNorm(dir);
+  const hint = Math.abs(y[1]) > 0.95 ? [0,0,1] : [0,1,0];
+  const x = vNorm(vCross(hint, y));
+  const z = vNorm(vCross(x, y));
+  return [x, y, z];
+}
+
+function localToWorld(p, center, basis) {
+  return [
+    center[0] + p[0]*basis[0][0] + p[1]*basis[1][0] + p[2]*basis[2][0],
+    center[1] + p[0]*basis[0][1] + p[1]*basis[1][1] + p[2]*basis[2][1],
+    center[2] + p[0]*basis[0][2] + p[1]*basis[1][2] + p[2]*basis[2][2]
+  ];
+}
+
+const PALETTE = [
+  [0.00, [14, 2, 28]],
+  [0.24, [52, 6, 108]],
+  [0.52, [126, 18, 218]],
+  [0.78, [178, 72, 248]],
+  [0.92, [206, 118, 255]],
+  [1.00, [224, 156, 255]]
+];
+function neonGrade(lum) {
+  const t = clamp(lum);
+  for (let i = 0; i < PALETTE.length - 1; i++) {
+    const [a, ca] = PALETTE[i], [b, cb] = PALETTE[i+1];
+    if (t >= a && t <= b) {
+      const f = (t - a) / (b - a);
+      return [
+        Math.round(ca[0] + (cb[0] - ca[0]) * f),
+        Math.round(ca[1] + (cb[1] - ca[1]) * f),
+        Math.round(ca[2] + (cb[2] - ca[2]) * f)
+      ];
+    }
+  }
+  return [224, 156, 255];
+}
+
+function makeRng(seed) {
+  let s = seed;
+  return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+}
+
+const elements = [];
+
+function addBezierStem(p0, p1, p2, p3, rb, rt, wt0, wt1, st0, st1) {
+  const steps = 20;
+  const pts = [];
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps, om = 1 - u;
+    pts.push([
+      om*om*om*p0[0] + 3*om*om*u*p1[0] + 3*om*u*u*p2[0] + u*u*u*p3[0],
+      om*om*om*p0[1] + 3*om*om*u*p1[1] + 3*om*u*u*p2[1] + u*u*u*p3[1],
+      om*om*om*p0[2] + 3*om*om*u*p1[2] + 3*om*u*u*p2[2] + u*u*u*p3[2],
+    ]);
+  }
+  elements.push({ type: 'stem', pts, rb, rt, wt0, wt1, st0, st1 });
+  return pts;
+}
+
+function addLeaf(origin, az, len, wid, arch, wt0, wt1, st0, st1) {
+  const Nu = 12, Nv = 6;
+  const grid = [];
+  const ca = Math.cos(az), sa = Math.sin(az);
+  for (let i = 0; i < Nu; i++) {
+    const u = i / (Nu - 1);
+    const w = wid * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(u, 0.66))), 0.92) * (1 - 0.12*u) + 0.1*wid*Math.pow(1-u, 3);
+    const reach = len * (0.9 * u + 0.1 * Math.sin(0.5 * Math.PI * u));
+    const elev = len * (0.46 * u - arch * Math.pow(u, 2.1));
+    const row = [];
+    for (let j = 0; j < Nv; j++) {
+      const v = -1 + 2 * j / (Nv - 1);
+      const x = w * v;
+      const y = elev + 0.05 * wid * Math.abs(v) * (1 - 0.4*u);
+      const z = reach;
+      row.push([origin[0] + x*ca + z*sa, origin[1] + y, origin[2] - x*sa + z*ca]);
+    }
+    grid.push(row);
+  }
+  elements.push({ type: 'leaf', grid, Nu, Nv, wt0, wt1, st0, st1 });
+}
+
+function addCalyxCup(center, basis, scale, wt0, wt1, st0, st1) {
+  const Nu = 6, Nv = 12;
+  const grid = [];
+  for (let i = 0; i < Nu; i++) {
+    const u = i / (Nu - 1);
+    const r = (0.04 + 0.24 * Math.sin(u * Math.PI * 0.72)) * scale;
+    const y = (-0.24 * (1 - u) + 0.04 * u) * scale;
+    const row = [];
+    for (let j = 0; j < Nv; j++) {
+      const th = (j / (Nv - 1)) * Math.PI * 2;
+      row.push(localToWorld([r * Math.cos(th), y, r * Math.sin(th)], center, basis));
+    }
+    grid.push(row);
+  }
+  elements.push({ type: 'calyx', grid, Nu, Nv, wt0, wt1, st0, st1 });
+}
+
+function addTepal(center, basis, az, isInner, scale, openness, wt0, wt1, st0, st1, seed) {
+  const rng = makeRng(seed);
+  const Nu = 24, Nv = 12;
+  const wMax = (isInner ? 0.46 : 0.39) * scale;
+  const len = (isInner ? 1.26 : 1.24) * scale;
+  const ca = Math.cos(az), sa = Math.sin(az);
+
+  function build(openF) {
+    const tb = isInner ? 0.18 : 0.30;
+    const tf = (isInner ? 0.74 : 0.88) * openF + 0.14;
+    const tr = (isInner ? 1.55 : 1.72) * Math.pow(openF, 1.18);
+    const ds = len / (Nu - 1);
+    const rMid = [ (isInner ? 0.036 : 0.078) * scale ];
+    const yMid = [ (isInner ? 0.035 : 0.0) * scale ];
+    const angs = [];
+    for (let i = 0; i < Nu; i++) {
+      const u = i / (Nu - 1);
+      angs.push(tb + tf * smooth(0.04, 0.58, u) + (tr - tf) * Math.pow(smooth(0.42, 1.0, u), 1.25));
+      if (i > 0) {
+        const a = 0.5 * (angs[i-1] + angs[i]);
+        rMid.push(rMid[i-1] + ds * Math.sin(a));
+        yMid.push(yMid[i-1] + ds * Math.cos(a));
+      }
+    }
+    const grid = [];
+    for (let i = 0; i < Nu; i++) {
+      const u = i / (Nu - 1);
+      const env = Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(u, 0.58))), 0.72);
+      const wProf = wMax * env * (1 - 0.12*u*u*u) + 0.055 * scale * Math.pow(1-u, 2.6);
+      const outR = Math.cos(angs[i]), outY = -Math.sin(angs[i]);
+      const row = [];
+      for (let j = 0; j < Nv; j++) {
+        const v = -1 + 2 * j / (Nv - 1);
+        const furrow = 0.028 * scale * Math.exp(-Math.pow(v / 0.16, 2)) * (1 - 0.6*u);
+        const reflex = 0.045 * scale * v * v * smooth(0.35, 0.9, u);
+        const ruff = (isInner ? 0.044 : 0.028) * scale * openF * Math.sin(Math.PI * u) * smooth(0.15, 0.88, u) * Math.pow(Math.abs(v), 2.3) * Math.sin(6*Math.PI*u + (isInner?0.85:-0.75)*Math.sign(v));
+        const disp = furrow + reflex + ruff;
+        const rB = rMid[i] + disp * outR;
+        const xB = wProf * v;
+        const yL = yMid[i] + disp * outY;
+        const loc = [xB * ca + rB * sa, yL, -xB * sa + rB * ca];
+        row.push(localToWorld(loc, center, basis));
+      }
+      grid.push(row);
+    }
+    return grid;
+  }
+
+  const pFull = build(openness);
+  const pClosed = build(Math.max(0.28, openness * 0.45));
+  const papillae = [];
+  const nPap = isInner ? 34 : 24;
+  for (let i = 0; i < nPap; i++) {
+    const u = 0.15 + rng() * 0.48;
+    const v = (rng() < 0.5 ? -1 : 1) * (0.08 + rng() * 0.55);
+    papillae.push({
+      ui: Math.floor(u * (Nu - 1)),
+      vi: Math.floor(((v + 1) * 0.5) * (Nv - 1)),
+      r: (1.8 + rng() * 1.8) * scale,
+      eu: 0.85 * u + 0.15 * Math.abs(v)
+    });
+  }
+  elements.push({ type: 'petal', pFull, pClosed, Nu, Nv, wt0, wt1, st0, st1, papillae });
+}
+
+function addStamens(center, basis, scale, t0, t1) {
+  for (let k = 0; k < 6; k++) {
+    const az = k * (Math.PI / 3) + 0.26;
+    const ca = Math.cos(az), sa = Math.sin(az);
+    const flare = (0.27 + 0.03 * (k % 2)) * scale;
+    const h = (0.88 + 0.04 * (k % 3)) * scale;
+    const pts = [];
+    const p0 = [0.028*scale*ca, 0.02*scale, 0.028*scale*sa];
+    const p1 = [0.075*scale*ca, 0.34*scale, 0.075*scale*sa];
+    const p2 = [0.195*scale*ca, 0.68*scale, 0.195*scale*sa];
+    const p3 = [flare*ca, h, flare*sa];
+    for (let i = 0; i <= 10; i++) {
+      const u = i / 10, om = 1 - u;
+      pts.push(localToWorld([
+        om*om*om*p0[0] + 3*om*om*u*p1[0] + 3*om*u*u*p2[0] + u*u*u*p3[0],
+        om*om*om*p0[1] + 3*om*om*u*p1[1] + 3*om*u*u*p2[1] + u*u*u*p3[1],
+        om*om*om*p0[2] + 3*om*om*u*p1[2] + 3*om*u*u*p2[2] + u*u*u*p3[2]
+      ], center, basis));
+    }
+    elements.push({ type: 'stamen', pts, t0: t0 + k*0.08, t1: t1 + k*0.05 });
+  }
+
+  const pPts = [];
+  for (let i = 0; i <= 10; i++) {
+    const u = i / 10;
+    pPts.push(localToWorld([0.02 * scale * Math.sin(u * Math.PI), (0.04 + 0.96 * u) * scale, 0], center, basis));
+  }
+  elements.push({ type: 'stamen', pts: pPts, t0: t0 + 0.25, t1: t1 + 0.25 });
+}
+
+function addBud(center, basis, scale, wt0, wt1, st0, st1) {
+  const Nu = 16, Nv = 12;
+  const grid = [];
+  for (let i = 0; i < Nu; i++) {
+    const u = i / (Nu - 1);
+    const rP = 0.21 * scale * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(u, 0.66))), 1.12) * (1 - 0.12*u) + 0.028*scale*Math.pow(1-u, 2);
+    const row = [];
+    for (let j = 0; j < Nv; j++) {
+      const th = (j / (Nv - 1)) * Math.PI * 2;
+      const r = rP * (1 + 0.08 * Math.cos(3 * th) * Math.sin(Math.PI * u));
+      row.push(localToWorld([r * Math.cos(th), 0.90 * scale * u, r * Math.sin(th)], center, basis));
+    }
+    grid.push(row);
+  }
+  elements.push({ type: 'bud', grid, Nu, Nv, wt0, wt1, st0, st1 });
+}
+
+const s0 = addBezierStem([0.03,-2.55,0.02],[0.09,-1.35,0.06],[0.14,-0.35,0.04],[0.10,0.34,0.10], 0.048,0.034, 0,1.3, 0.3,2.0);
+const s1 = addBezierStem([-0.06,-2.55,-0.04],[-0.14,-1.25,-0.05],[-0.18,-0.10,-0.02],[-0.14,0.82,-0.04], 0.046,0.032, 0.15,1.5, 0.45,2.2);
+const s2 = addBezierStem([0,-2.55,-0.08],[-0.04,-1.40,-0.10],[0.02,-0.20,-0.09],[0.03,1.28,-0.10], 0.042,0.027, 0.25,1.7, 0.6,2.4);
+
+addBezierStem([0.12,0.08,0.07],[0.19,0.20,0.15],[0.24,0.29,0.23],[0.27,0.36,0.30], 0.03,0.025, 0.85,1.9, 1.2,2.4);
+addBezierStem([-0.15,0.52,-0.03],[-0.23,0.68,0.04],[-0.29,0.80,0.10],[-0.34,0.90,0.15], 0.028,0.024, 1.0,2.1, 1.35,2.55);
+addBezierStem([-0.14,-0.45,-0.04],[-0.25,-0.34,0.05],[-0.33,-0.25,0.12],[-0.38,-0.18,0.18], 0.027,0.023, 1.1,2.2, 1.45,2.65);
+
+const leaves = [
+  [s0, 4, 0.45, 0.92, 0.17, 0.35, 0.0],
+  [s0, 7, 2.35, 1.00, 0.18, 0.36, 0.12],
+  [s0, 11, -1.15, 1.04, 0.19, 0.33, 0.24],
+  [s1, 6, -2.25, 0.94, 0.17, 0.35, 0.10],
+  [s1, 10, 3.05, 1.02, 0.18, 0.34, 0.22],
+  [s1, 14, -1.65, 0.98, 0.18, 0.32, 0.34],
+  [s2, 8, -0.25, 0.88, 0.16, 0.34, 0.20],
+  [s2, 13, 1.25, 0.92, 0.17, 0.31, 0.35],
+];
+for (const [st, idx, az, len, wid, arch, dly] of leaves) {
+  addLeaf(st[idx], az, len, wid, arch, 0.75+dly, 2.1+dly, 1.35+dly, 3.15+dly);
+}
+
+const flowers = [
+  { center: [0.27,0.36,0.30], dir: [0.22,0.50,0.84], scale: 0.90, open: 1.00, rot: 0.22, wt0: 2.0, wt1: 4.8, st0: 4.2, st1: 7.8, sta: 7.0, seed: 100 },
+  { center: [-0.34,0.90,0.15], dir: [-0.24,0.58,0.78], scale: 0.84, open: 0.95, rot: 0.75, wt0: 2.4, wt1: 5.2, st0: 4.6, st1: 8.2, sta: 7.3, seed: 200 },
+  { center: [-0.38,-0.18,0.18], dir: [-0.30,0.46,0.83], scale: 0.76, open: 0.82, rot: -0.32, wt0: 2.8, wt1: 5.5, st0: 5.0, st1: 8.5, sta: 7.6, seed: 300 }
+];
+for (const f of flowers) {
+  const b = basisFromDir(f.dir);
+  addCalyxCup(f.center, b, f.scale, f.wt0, f.wt1, f.st0, f.st1);
+  for (let k = 0; k < 3; k++) addTepal(f.center, b, f.rot + k*2*Math.PI/3, false, f.scale, f.open, f.wt0+0.12*k, f.wt1+0.12*k, f.st0+0.12*k, f.st1+0.12*k, f.seed+k);
+  for (let k = 0; k < 3; k++) addTepal(f.center, b, f.rot + (k+0.5)*2*Math.PI/3, true, f.scale, f.open, f.wt0+0.18+0.12*k, f.wt1+0.18+0.12*k, f.st0+0.18+0.12*k, f.st1+0.18+0.12*k, f.seed+10+k);
+  addStamens(f.center, b, f.scale, f.sta, f.sta + 2.4);
+}
+addBud([0.08,1.60,-0.02], basisFromDir([0.06,0.95,0.16]), 0.80, 2.5,4.8, 4.5,7.5);
+addBud([0.50,1.16,-0.08], basisFromDir([0.36,0.90,0.12]), 0.74, 2.7,5.0, 4.7,7.7);
+
+const rngP = makeRng(42);
+const particles = Array.from({ length: 65 }, () => ({
+  x: (rngP() * 2 - 1) * 1.4,
+  y: (rngP() * 3.4) - 1.6,
+  z: (rngP() * 2 - 1) * 0.9,
+  p: rngP() * Math.PI * 2,
+  r: 1.5 + rngP() * 2.5
+}));
+
+function rotView(v, yaw, pitch) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const x1 = v[0]*cy + v[2]*sy, z1 = -v[0]*sy + v[2]*cy;
+  const cx = Math.cos(pitch), sx = Math.sin(pitch);
+  return [x1, v[1]*cx - z1*sx, v[1]*sx + z1*cx];
+}
+
+function proj(p, yaw, pitch, target, dist, fov, w, h) {
+  const r = rotView([p[0] - target[0], p[1] - target[1], p[2] - target[2]], yaw, pitch);
+  const d = Math.max(0.4, dist - r[2]);
+  return [w * 0.5 + (r[0] / d) * fov, h * 0.53 - (r[1] / d) * fov, d];
+}
+
+function render(now) {
+  const w = window.innerWidth, h = window.innerHeight;
+  const t = Math.min(DURATION, (now - startTime) / 1000);
+  const pAll = t / DURATION;
+
+  if (t < 2.3) { hudStage.textContent = 'STAGE 01 // VASCULAR STEMS & LANCEOLATE FOLIAGE'; hudEq.textContent = 'S(u,v) : Bezier Spline Transport + Parallel Venation'; }
+  else if (t < 4.6) { hudStage.textContent = 'STAGE 02 // 3D TEPAL ISOLINE BLUEPRINT'; hudEq.textContent = 'W(u) = w_max * sin(pi * u^0.58) + Ruffle(u,v)'; }
+  else if (t < 7.8) { hudStage.textContent = 'STAGE 03 // SUBSURFACE PIGMENTATION & PAPILLAE'; hudEq.textContent = 'SSS Shader + Nectar Guide + Recurved Tepal Unfurling'; }
+  else if (t < 10.2) { hudStage.textContent = 'STAGE 04 // ANDROECIUM ANTHERS & TRILOBED STIGMA'; hudEq.textContent = '6 Versatile Filaments + Central Gynoecium Formation'; }
+  else { hudStage.textContent = 'STAGE 05 // COMPLETE BOTANICAL SPECIMEN REVEAL'; hudEq.textContent = 'Full 3D Bouquet Turntable Showcase'; }
+  progFill.style.width = (pAll * 100).toFixed(1) + '%';
+
+  ctx.clearRect(0, 0, w, h);
+
+  const aura = ctx.createRadialGradient(w * 0.5, h * 0.48, 20, w * 0.5, h * 0.48, Math.max(w, h) * 0.44);
+  aura.addColorStop(0, 'rgba(138, 35, 225, 0.25)');
+  aura.addColorStop(0.55, 'rgba(65, 10, 120, 0.11)');
+  aura.addColorStop(1, 'rgba(5, 0, 12, 0)');
+  ctx.fillStyle = aura;
+  ctx.fillRect(0, 0, w, h);
+
+  const yaw = -0.32 + 0.56 * smooth(0, 0.78, pAll) + 0.20 * Math.sin(now * 0.0005) + userYaw;
+  const pitch = 0.06 + 0.10 * smooth(0.1, 0.65, pAll) + userPitch;
+  const target = [-0.02, -0.35 * (1 - smooth(0, 0.35, pAll)) + 0.28 * smooth(0.15, 0.55, pAll), 0.08];
+  const dist = 4.9 / zoom;
+  const fov = Math.min(w, h) * 1.15;
+
+  const quads = [];
+  const L = vNorm(rotView([-0.42, 0.62, 0.66], yaw, pitch));
+
+  for (const el of elements) {
+    if (el.type === 'stem' || el.type === 'stamen') {
+      const t0 = el.type === 'stem' ? el.wt0 : el.t0;
+      const t1 = el.type === 'stem' ? el.wt1 : el.t1;
+      if (t < t0) continue;
+      const prog = smooth(t0, t1, t);
+      const count = Math.max(2, Math.floor(el.pts.length * prog));
+      ctx.beginPath();
+      for (let i = 0; i < count; i++) {
+        const [sx, sy] = proj(el.pts[i], yaw, pitch, target, dist, fov, w, h);
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.strokeStyle = el.type === 'stem' ? 'rgba(130, 52, 210, 0.92)' : 'rgba(235, 175, 255, 0.95)';
+      ctx.lineWidth = el.type === 'stem' ? 6 * zoom : 2.2 * zoom;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      if (el.type === 'stamen' && prog > 0.85) {
+        const tip = el.pts[el.pts.length - 1];
+        const [tx, ty] = proj(tip, yaw, pitch, target, dist, fov, w, h);
+        ctx.fillStyle = '#a82bff';
+        ctx.beginPath(); ctx.ellipse(tx, ty, 7*zoom, 3.5*zoom, 0.4, 0, Math.PI*2); ctx.fill();
+      }
+      continue;
+    }
+
+    if (t < el.wt0) continue;
+    const sProg = smooth(el.st0, el.st1, t);
+    const bloom = el.type === 'petal' ? (0.28 + 0.72 * smooth(el.st0, Math.min(DURATION, el.st1 + 1.4), t)) : 1;
+
+    const getP = (i, j) => {
+      if (el.type !== 'petal') return el.grid[i][j];
+      const a = el.pClosed[i][j], b = el.pFull[i][j];
+      return [a[0]+(b[0]-a[0])*bloom, a[1]+(b[1]-a[1])*bloom, a[2]+(b[2]-a[2])*bloom];
+    };
+
+    const papSet = new Set();
+    if (el.papillae) {
+      for (const pap of el.papillae) {
+        if (pap.eu <= sProg * 0.98) papSet.add(`${pap.ui},${pap.vi}`);
+      }
+    }
+
+    for (let i = 0; i < el.Nu - 1; i++) {
+      for (let j = 0; j < el.Nv - 1; j++) {
+        const u = (i + 0.5) / (el.Nu - 1);
+        const v = Math.abs(-1 + 2 * (j + 0.5) / (el.Nv - 1));
+        if (0.85 * u + 0.15 * v > sProg * 1.03) continue;
+        const p00 = getP(i, j), p10 = getP(i+1, j), p11 = getP(i+1, j+1), p01 = getP(i, j+1);
+        const du = [p10[0]-p00[0], p10[1]-p00[1], p10[2]-p00[2]];
+        const dv = [p01[0]-p00[0], p01[1]-p00[1], p01[2]-p00[2]];
+        const nView = vNorm(rotView(vCross(dv, du), yaw, pitch));
+        const isBack = nView[2] < 0;
+        const nLit = isBack ? [-nView[0], -nView[1], -nView[2]] : nView;
+        const diff = Math.max(0, (vDot(nLit, L) + 0.35) / 1.35);
+        const backAtten = isBack ? 0.45 : 1.0;
+
+        const base = el.type === 'petal'
+          ? (0.26 + 0.48 * smooth(0.15, 0.85, u) + 0.10 * v)
+          : el.type === 'bud'
+            ? (0.24 + 0.36 * u)
+            : el.type === 'calyx'
+              ? 0.16
+              : (0.12 + 0.20 * u);
+
+        const lum = clamp(base * (0.34 + 0.64 * diff) * backAtten);
+        const rgb = neonGrade(lum);
+        const a = proj(p00, yaw, pitch, target, dist, fov, w, h);
+        const b = proj(p10, yaw, pitch, target, dist, fov, w, h);
+        const c = proj(p11, yaw, pitch, target, dist, fov, w, h);
+        const d = proj(p01, yaw, pitch, target, dist, fov, w, h);
+
+        const hasDot = !isBack && papSet.has(`${i},${j}`);
+        quads.push({
+          z: (a[2] + b[2] + c[2] + d[2]) / 4,
+          pts: [a, b, c, d],
+          rgb,
+          dot: hasDot ? { x: (a[0] + c[0]) * 0.5, y: (a[1] + c[1]) * 0.5, r: 1.8 * zoom } : null
+        });
+      }
+    }
+  }
+
+  quads.sort((a, b) => b.z - a.z);
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 0.8;
+  for (const q of quads) {
+    const color = `rgb(${q.rgb[0]},${q.rgb[1]},${q.rgb[2]})`;
+    ctx.beginPath();
+    ctx.moveTo(q.pts[0][0], q.pts[0][1]);
+    ctx.lineTo(q.pts[1][0], q.pts[1][1]);
+    ctx.lineTo(q.pts[2][0], q.pts[2][1]);
+    ctx.lineTo(q.pts[3][0], q.pts[3][1]);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    ctx.fill();
+    ctx.stroke();
+
+    if (q.dot) {
+      ctx.fillStyle = 'rgba(72, 0, 122, 0.85)';
+      ctx.beginPath();
+      ctx.arc(q.dot.x, q.dot.y, Math.max(1.2, q.dot.r), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  for (const p of particles) {
+    const py = ((p.y + 0.16 * t + 1.6) % 3.4) - 1.6;
+    const [sx, sy] = proj([p.x + 0.08 * Math.cos(t + p.p), py, p.z], yaw, pitch, target, dist, fov, w, h);
+    const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.2 + p.p));
+    ctx.fillStyle = `rgba(220, 140, 255, ${tw})`;
+    ctx.beginPath(); ctx.arc(sx, sy, p.r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>তোমার উপহার — আলিফ ও আফরিন</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="gift-page" style="overflow: auto;">
+  <header class="gift-topbar">
+    <a class="gift-nav-btn" href="index.html">← পেছনে</a>
+    <span class="glass-pill"><span class="pulse-dot"></span> তোমার উপহার</span>
+    <a class="gift-nav-btn" href="gift.html?slide=2" id="gift-next-link">পরের →</a>
+  </header>
+
+  <main class="gift-stage">
+    <video id="gift-video" src="lily_3d_botanical_animation.mp4" poster="preview.jpg" autoplay loop muted playsinline controls></video>
+    <img id="gift-poster-fallback" src="preview.jpg" alt="Neon Purple Lily" style="display:none;" />
+    <div class="gift-caption">
+      <h1 id="gift-title">নিয়ন পার্পল লিলি</h1>
+      <p id="gift-desc">আফরিনের জন্য ৩D বোটানিক্যাল উপহার</p>
+    </div>
+  </main>
+
+  <footer class="gift-topbar" style="justify-content: center;">
+    <a class="gift-nav-btn" href="index.html" id="gift-back-footer">← Back</a>
+    <a class="gift-nav-btn" href="gift.html?slide=2" id="gift-next-footer">Next →</a>
+  </footer>
+
+  <script>
+    (function () {
+      const slides = [
+        {
+          title: 'নিয়ন পার্পল লিলি',
+          desc: 'আফরিনের জন্য ৩D বোটানিক্যাল উপহার',
+          src: 'lily_3d_botanical_animation.mp4',
+          poster: 'preview.jpg',
+          backHref: 'index.html',
+          nextHref: 'gift.html?slide=2'
+        },
+        {
+          title: 'স্পেসিমেন প্রিভিউ',
+          desc: 'Lilium Orientalis — ফুলের বিস্তারিত দৃশ্য',
+          src: '',
+          poster: 'preview.jpg',
+          backHref: 'gift.html?slide=1',
+          nextHref: 'index.html'
+        }
+      ];
+
+      const params = new URLSearchParams(window.location.search);
+      const idx = params.get('slide') === '2' ? 1 : 0;
+      const item = slides[idx];
+
+      const video = document.getElementById('gift-video');
+      const fallback = document.getElementById('gift-poster-fallback');
+      document.getElementById('gift-title').textContent = item.title;
+      document.getElementById('gift-desc').textContent = item.desc;
+
+      const backTop = document.querySelector('.gift-topbar .gift-nav-btn');
+      const backBot = document.getElementById('gift-back-footer');
+      if (backTop) backTop.href = item.backHref;
+      if (backBot) backBot.href = item.backHref;
+
+      const nextTop = document.getElementById('gift-next-link');
+      const nextBot = document.getElementById('gift-next-footer');
+      nextTop.href = item.nextHref;
+      nextBot.href = item.nextHref;
+      nextTop.textContent = idx === 0 ? 'পরের →' : 'হোমে ফিরুন →';
+      nextBot.textContent = idx === 0 ? 'Next →' : 'Home →';
+
+      if (!item.src) {
+        video.style.display = 'none';
+        fallback.style.display = 'block';
+      } else {
+        video.addEventListener('error', () => {
+          video.style.display = 'none';
+          fallback.style.display = 'block';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
