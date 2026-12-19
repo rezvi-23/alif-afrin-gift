@@ -1,87 +1,75 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>তোমার উপহার — আলিফ ও আফরিন</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <title>I Love You Afrin — Rose of 117 Languages</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Arabic:wght@400;500&family=Noto+Sans+Armenian:wght@400;500&family=Noto+Sans+Bengali:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500&family=Noto+Sans+Ethiopic:wght@400;500&family=Noto+Sans+Georgian:wght@400;500&family=Noto+Sans+Gujarati:wght@400;500&family=Noto+Sans+Gurmukhi:wght@400;500&family=Noto+Sans+Hebrew:wght@400;500&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+KR:wght@400;500&family=Noto+Sans+Kannada:wght@400;500&family=Noto+Sans+Khmer:wght@400;500&family=Noto+Sans+Lao:wght@400;500&family=Noto+Sans+Malayalam:wght@400;500&family=Noto+Sans+Myanmar:wght@400;500&family=Noto+Sans+Oriya:wght@400;500&family=Noto+Sans+SC:wght@400;500&family=Noto+Sans+Sinhala:wght@400;500&family=Noto+Sans+TC:wght@400;500&family=Noto+Sans+Tamil:wght@400;500&family=Noto+Sans+Telugu:wght@400;500&family=Noto+Sans+Thai:wght@400;500&family=Noto+Sans:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/index-BaaZRaQp.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-aPCD6p6u.css">
 </head>
-<body class="gift-page" style="overflow: auto;">
-  <header class="gift-topbar">
-    <a class="gift-nav-btn" href="index.html">← পেছনে</a>
-    <span class="glass-pill"><span class="pulse-dot"></span> তোমার উপহার</span>
-    <a class="gift-nav-btn" href="gift.html?slide=2" id="gift-next-link">পরের →</a>
-  </header>
+<body>
+  <div id="stage">
+    <section class="viewport" id="viewport">
+      <canvas id="gl"></canvas>
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
 
-  <main class="gift-stage">
-    <video id="gift-video" src="lily_3d_botanical_animation.mp4" poster="preview.jpg" autoplay loop muted playsinline controls></video>
-    <img id="gift-poster-fallback" src="preview.jpg" alt="Neon Purple Lily" style="display:none;" />
-    <div class="gift-caption">
-      <h1 id="gift-title">নিয়ন পার্পল লিলি</h1>
-      <p id="gift-desc">আফরিনের জন্য ৩D বোটানিক্যাল উপহার</p>
-    </div>
-  </main>
+      <div class="chips" id="chips">
+        <span data-from="0">bud</span>
+        <span data-from="3.0">stem</span>
+        <span data-from="5.5">bloom</span>
+        <span data-from="20.0">read</span>
+        <span data-from="30.0">love</span>
+      </div>
 
-  <footer class="gift-topbar" style="justify-content: center;">
-    <a class="gift-nav-btn" href="index.html" id="gift-back-footer">← Back</a>
-    <a class="gift-nav-btn" href="gift.html?slide=2" id="gift-next-footer">Next →</a>
-  </footer>
+      <div class="controls" id="controls">
+        <button id="skip">skip intro ⏭</button>
+        <button id="overview">overview</button>
+        <button id="replay">↺ replay</button>
+        <button id="fs" title="fullscreen (F)">⤢ fullscreen</button>
+        <button onclick="history.back()">← Back</button>
+        <button onclick="location.href='../gift.html'">Next →</button>
+      </div>
 
-  <script>
-    (function () {
-      const slides = [
-        {
-          title: 'নিয়ন পার্পল লিলি',
-          desc: 'আফরিনের জন্য ৩D বোটানিক্যাল উপহার',
-          src: 'lily_3d_botanical_animation.mp4',
-          poster: 'preview.jpg',
-          backHref: 'index.html',
-          nextHref: 'gift.html?slide=2'
-        },
-        {
-          title: 'স্পেসিমেন প্রিভিউ',
-          desc: 'Lilium Orientalis — ফুলের বিস্তারিত দৃশ্য',
-          src: '',
-          poster: 'preview.jpg',
-          backHref: 'gift.html?slide=1',
-          nextHref: 'index.html'
-        }
-      ];
+      <div class="explore" id="explore">
+        <div class="search">
+          <span class="ico">⌕</span>
+          <input id="q" placeholder="search a language… bangla, tamil, 사랑해, french" autocomplete="off" spellcheck="false" />
+          <div class="results" id="results"></div>
+        </div>
+        <div class="hint">drag to rotate · scroll to zoom · esc = overview · space = replay</div>
+      </div>
 
-      const params = new URLSearchParams(window.location.search);
-      const idx = params.get('slide') === '2' ? 1 : 0;
-      const item = slides[idx];
+      <div class="stats">
+        <div class="stat big"><span id="sent">0</span><small>phrases woven</small></div>
+        <div class="stat"><span id="langs">0</span><small>languages</small></div>
+      </div>
 
-      const video = document.getElementById('gift-video');
-      const fallback = document.getElementById('gift-poster-fallback');
-      document.getElementById('gift-title').textContent = item.title;
-      document.getElementById('gift-desc').textContent = item.desc;
+      <div class="spot" id="spot">
+        <div class="spot-k">now reading</div>
+        <div class="spot-lang" id="spotLang"></div>
+        <div class="spot-native" id="spotNative"></div>
+        <div class="spot-mean">= “I Love You Afrin”</div>
+      </div>
 
-      const backTop = document.querySelector('.gift-topbar .gift-nav-btn');
-      const backBot = document.getElementById('gift-back-footer');
-      if (backTop) backTop.href = item.backHref;
-      if (backBot) backBot.href = item.backHref;
+      <div class="quote" id="quote">I Love You Afrin,<br />in every language of the world.</div>
 
-      const nextTop = document.getElementById('gift-next-link');
-      const nextBot = document.getElementById('gift-next-footer');
-      nextTop.href = item.nextHref;
-      nextBot.href = item.nextHref;
-      nextTop.textContent = idx === 0 ? 'পরের →' : 'হোমে ফিরুন →';
-      nextBot.textContent = idx === 0 ? 'Next →' : 'Home →';
+      <div class="track"><div class="fill" id="progress"></div></div>
+      <div class="timer" id="timer">00:00</div>
+    </section>
 
-      if (!item.src) {
-        video.style.display = 'none';
-        fallback.style.display = 'block';
-      } else {
-        video.addEventListener('error', () => {
-          video.style.display = 'none';
-          fallback.style.display = 'block';
-        });
-      }
-    })();
-  </script>
+    <div class="caption">22,186 ways to say <em>“I Love You Afrin”</em><br /><span>one rose · pure love · pure code</span></div>
+
+    <section class="term">
+      <div class="term-head">
+        <span class="tab">~/rose</span>
+        <span class="cmd">npm run bloom</span>
+        <span class="by">● running</span>
+      </div>
+      <div class="log" id="log"></div>
+    </section>
+  </div>
 </body>
 </html>
