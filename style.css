@@ -78,7 +78,7 @@ html, body {
 
 .dock-container { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 20; }
 .liquid-dock {
-  position: relative; display: flex; align-items: flex-end; gap: 14px; padding: 10px 18px; border-radius: 28px;
+  position: relative; display: flex; align-items: flex-end; gap: 12px; padding: 10px 16px; border-radius: 28px;
   background: rgba(10, 14, 26, 0.68); border: 1px solid rgba(125, 211, 252, 0.24);
   backdrop-filter: blur(22px) saturate(145%); -webkit-backdrop-filter: blur(22px) saturate(145%);
   box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 -1px 1px rgba(56, 189, 248, 0.15);
@@ -86,7 +86,7 @@ html, body {
   touch-action: none; -webkit-user-select: none; user-select: none;
 }
 .dock-item {
-  position: relative; width: 56px; height: 56px; border: none; border-radius: 18px; background: transparent; cursor: pointer;
+  position: relative; width: 54px; height: 54px; border: none; border-radius: 18px; background: transparent; cursor: pointer;
   display: grid; place-items: center; transform-origin: bottom center; transform-style: preserve-3d;
   transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1); outline: none; will-change: transform;
   -webkit-tap-highlight-color: transparent;
@@ -94,13 +94,15 @@ html, body {
 a.dock-item { text-decoration: none; color: inherit; }
 
 .dock-icon {
-  position: relative; width: 100%; height: 100%; border-radius: 18px; display: grid; place-items: center; font-size: 1.65rem; overflow: hidden;
+  position: relative; width: 100%; height: 100%; border-radius: 18px; display: grid; place-items: center; font-size: 1.6rem; overflow: hidden;
   border: 1px solid rgba(165, 225, 255, 0.28); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.22), inset 0 -3px 6px rgba(0, 0, 0, 0.35);
 }
 .dock-icon::before { content: ''; position: absolute; top: -35%; left: -25%; width: 150%; height: 75%; border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0)); pointer-events: none; }
 .icon-rose { background: linear-gradient(145deg, rgba(190, 49, 107, 0.85), rgba(49, 18, 66, 0.92)); }
 .icon-gold { background: linear-gradient(145deg, rgba(20, 184, 166, 0.82), rgba(19, 44, 74, 0.92)); }
 .icon-blue { background: linear-gradient(145deg, rgba(56, 189, 248, 0.82), rgba(23, 37, 84, 0.95)); }
+.icon-teal { background: linear-gradient(145deg, rgba(45, 212, 191, 0.82), rgba(15, 52, 67, 0.95)); }
+.icon-paper { background: linear-gradient(145deg, rgba(250, 244, 232, 0.95), rgba(180, 152, 114, 0.92)); }
 .icon-amber { background: linear-gradient(145deg, rgba(99, 102, 241, 0.85), rgba(24, 24, 66, 0.95)); }
 .icon-pink { background: linear-gradient(145deg, rgba(168, 85, 247, 0.85), rgba(46, 16, 101, 0.95)); }
 
@@ -127,6 +129,169 @@ a.dock-item { text-decoration: none; color: inherit; }
   background: linear-gradient(155deg, rgba(16, 23, 42, 0.95), rgba(8, 11, 20, 0.97)); border: 1px solid rgba(125, 211, 252, 0.24);
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   transform: translateY(20px) scale(0.95); transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); overflow-x: hidden;
+}
+
+.modal-card.letter-mode {
+  width: min(94vw, 680px);
+  background: linear-gradient(165deg, rgba(11, 14, 24, 0.98), rgba(5, 7, 13, 0.99));
+  border-color: rgba(243, 198, 92, 0.24);
+  padding: 30px 32px;
+}
+.modal-card.letter-mode .modal-badge {
+  background: transparent; border: none; padding: 0; margin-bottom: 4px;
+  color: #e6be6a; letter-spacing: 0.16em; font-size: 0.76rem;
+}
+.modal-card.letter-mode h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; color: #f8fafc; margin-bottom: 22px; }
+.modal-card.letter-mode .letter-greeting { color: #f3c65c; font-weight: 700; font-size: 1.08rem; margin-bottom: 14px; }
+.modal-card.letter-mode p { color: rgba(235, 241, 250, 0.92); font-size: 1.02rem; line-height: 1.85; margin-bottom: 16px; }
+.modal-card.letter-mode .letter-accent { color: #f3c65c; font-weight: 700; }
+.modal-card.letter-mode .letter-emphasis { color: #ffffff; font-weight: 700; margin-top: 18px; }
+.modal-card.letter-mode .letter-sign {
+  margin-top: 26px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
+}
+.modal-card.letter-mode .letter-sign span { font-size: 0.86rem; color: rgba(203, 213, 225, 0.75); }
+.modal-card.letter-mode .letter-sign strong { font-size: 1.35rem; color: #f3c65c; font-weight: 700; }
+
+.modal-card.vows-mode {
+  width: min(94vw, 720px);
+  background: linear-gradient(165deg, rgba(10, 14, 24, 0.98), rgba(6, 9, 17, 0.99));
+  border-color: rgba(243, 198, 92, 0.22);
+  padding: 28px 30px;
+}
+.modal-card.vows-mode .modal-badge {
+  background: transparent; border: none; padding: 0; margin-bottom: 4px;
+  color: #e6be6a; letter-spacing: 0.18em; font-size: 0.76rem; font-style: italic;
+}
+.modal-card.vows-mode h2 {
+  font-size: clamp(1.55rem, 3vw, 2.05rem); font-weight: 700; color: #f8fafc; margin-bottom: 22px;
+}
+.vows-list { display: grid; gap: 14px; }
+.vow-card {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 18px 20px; border-radius: 18px;
+  background: rgba(22, 27, 40, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.vow-card:hover { border-color: rgba(243, 198, 92, 0.35); transform: translateY(-1px); }
+.vow-icon {
+  width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center; font-size: 1rem; margin-top: 2px;
+}
+.vow-icon-rose { background: rgba(244, 114, 182, 0.16); color: #f9a8d4; }
+.vow-icon-gold { background: rgba(243, 198, 92, 0.16); color: #f3c65c; }
+.vow-icon-blue { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+.vow-icon-purple { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; }
+.vow-body h3 { font-size: 1.08rem; font-weight: 700; color: #f8fafc; margin-bottom: 4px; }
+.vow-body p { font-size: 0.95rem; line-height: 1.65; color: rgba(203, 213, 225, 0.88); margin: 0; }
+
+.modal-card.pain-mode {
+  width: min(94vw, 720px);
+  background: linear-gradient(165deg, rgba(9, 17, 29, 0.98), rgba(5, 10, 18, 0.99));
+  border-color: rgba(56, 189, 248, 0.24);
+  padding: 28px 30px;
+}
+.modal-card.pain-mode .modal-badge {
+  background: transparent; border: none; padding: 0; margin-bottom: 4px;
+  color: #7dd3fc; letter-spacing: 0.18em; font-size: 0.76rem; font-style: italic;
+}
+.modal-card.pain-mode h2 {
+  font-size: clamp(1.55rem, 3vw, 2.05rem); font-weight: 700; color: #f8fafc; margin-bottom: 22px;
+}
+.pain-list { display: grid; gap: 14px; }
+.pain-card {
+  padding: 18px 20px; border-radius: 18px;
+  background: rgba(10, 25, 41, 0.74);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.pain-card:hover { border-color: rgba(125, 211, 252, 0.42); transform: translateY(-1px); }
+.pain-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.pain-icon { font-size: 1.05rem; line-height: 1; }
+.pain-head h3 { font-size: 1.08rem; font-weight: 700; color: #f8fafc; }
+.pain-card p { font-size: 0.95rem; line-height: 1.68; color: rgba(203, 213, 225, 0.9); margin: 0; }
+
+.modal-card.gallery-mode {
+  width: min(94vw, 560px);
+  text-align: center;
+  padding: 40px 28px;
+  background: linear-gradient(165deg, rgba(12, 24, 38, 0.98), rgba(6, 12, 22, 0.99));
+  border-color: rgba(45, 212, 191, 0.3);
+}
+.gallery-teaser { padding: 14px 8px; }
+.gallery-spark { font-size: 2.2rem; margin-bottom: 12px; animation: pulseSun 3s ease-in-out infinite; }
+.gallery-main-text {
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: 0.03em;
+  margin-bottom: 8px;
+}
+.gallery-sub-text { font-size: 0.98rem; color: rgba(153, 246, 228, 0.85); margin: 0; }
+
+.modal-card.diary-mode {
+  width: min(94vw, 720px);
+  background: linear-gradient(160deg, #f3e6d8 0%, #ead6c3 55%, #dec4ae 100%);
+  color: #1f1410;
+  border: 1px solid rgba(130, 88, 60, 0.45);
+  box-shadow: 0 28px 75px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 252, 248, 0.85);
+  padding: 32px 34px;
+}
+.modal-card.diary-mode .modal-close {
+  background: #f7ede2;
+  color: #241611;
+  border-color: rgba(120, 80, 56, 0.42);
+}
+.modal-card.diary-mode .modal-badge {
+  background: rgba(110, 62, 42, 0.14);
+  border-color: rgba(110, 62, 42, 0.35);
+  color: #4a2417;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.modal-card.diary-mode h2 {
+  color: #1f120d;
+  font-family: 'Noto Serif Bengali', 'Hind Siliguri', serif;
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  margin-bottom: 14px;
+}
+.modal-card.diary-mode .diary-sheet {
+  position: relative;
+  padding: 20px 22px 12px;
+  border-radius: 16px;
+  background-color: #fbf5ee;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 35px,
+    rgba(130, 92, 68, 0.22) 36px
+  );
+  border: 1px solid rgba(135, 96, 70, 0.36);
+}
+.modal-card.diary-mode .diary-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(110, 62, 42, 0.38);
+  font-size: 0.92rem;
+  color: #5a2e1e;
+  font-weight: 700;
+}
+.modal-card.diary-mode .diary-handwriting p {
+  font-family: 'Noto Serif Bengali', 'Hind Siliguri', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.06rem, 2.2vw, 1.22rem);
+  line-height: 36px;
+  color: #1b110d !important;
+  opacity: 1 !important;
+  margin-bottom: 18px;
+  text-shadow: none;
 }
 
 .modal-card.surprise-mode {
@@ -255,11 +420,16 @@ a.dock-item { text-decoration: none; color: inherit; }
 .pl-progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--dyn-1), var(--dyn-2)); transition: width 0.12s linear; }
 
 @media (max-width: 640px) {
-  .dock-item { width: 48px; height: 48px; }
-  .dock-icon { font-size: 1.4rem; border-radius: 15px; }
-  .liquid-dock { gap: 10px; padding: 8px 14px; border-radius: 24px; }
+  .dock-item { width: 44px; height: 44px; }
+  .dock-icon { font-size: 1.3rem; border-radius: 14px; }
+  .liquid-dock { gap: 7px; padding: 8px 11px; border-radius: 22px; }
   .center-subtitle { bottom: 108px; }
   .scene-canvas { height: 28vh; }
+  .modal-card.letter-mode, .modal-card.vows-mode, .modal-card.pain-mode, .modal-card.diary-mode { padding: 22px 16px; }
+  .modal-card.diary-mode .diary-sheet { padding: 14px 14px 6px; }
+  .modal-card.diary-mode .diary-handwriting p { font-size: 1rem; line-height: 32px; }
+  .vow-card { padding: 14px 16px; gap: 12px; }
+  .pain-card { padding: 14px 16px; }
   .modal-card.surprise-mode { padding: 14px 12px 14px; }
   .pl-visualizer-wrap { height: 82px; margin-left: -50px; margin-right: -58px; }
   .pl-card { flex: 0 0 clamp(200px, 74vw, 260px); }

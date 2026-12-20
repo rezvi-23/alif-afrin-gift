@@ -1,31 +1,122 @@
 const storyData = {
   unspoken: {
-    badge: '💌 না বলা অনুভূতি',
+    badge: 'TO: AFRIN',
     title: 'আলিফের না বলা কথা',
+    letter: true,
     html: `
-      <p>আফরিন, অনেক কথাই আছে যা তোমার সামনে দাঁড়ালে মুখে আসে না—শুধু বুকের ভেতর জমে থাকে। তোমার একটা ছোট্ট হাসি আমার সারাদিনের ক্লান্তি এক নিমিষে মুছে দিতে পারে।</p>
-      <p>যখন তুমি নীরব থাকো, তখন আমি শুধু অপেক্ষা করি—কারণ তোমার প্রতিটি অনুভূতি আমার কাছে পৃথিবীর যেকোনো কিছুর চেয়ে দামী।</p>
+      <p class="letter-greeting">প্রিয় আফরিন,</p>
+      <p>হয়তো সামনে বসে কখনো ঠিকমতো গুছিয়ে বলতে পারি না, কিংবা বলতে গিয়েও থেমে যাই। কিন্তু আজকে সবটুকু সাহস জোগাড় করে মনের ভেতরের সত্যিটা লিখছি—<strong class="letter-accent">আলিফ তোমাকে অনেক, অনেক, অনেক বেশি ভালোবাসে।</strong></p>
+      <p>তোমার একটা ছোট্ট মেসেজই আমার পুরো দিনটাকে সুন্দর করে দিতে পারে। সারাদিনের সব ক্লান্তি, সব মন খারাপ যেন এক মুহূর্তেই উধাও হয়ে যায় যখন তোমার নামটা ফোনের স্ক্রিনে ভেসে ওঠে। তোমার সাথে একটুখানি কথা হলেই আমার অস্থির মনটা অদ্ভুত রকমের শান্তি খুঁজে পায়।</p>
+      <p>তুমি একটু মন খারাপ করে থাকলে আমারও মনটা ভারী হয়ে যায়। আমি জানি না পৃথিবীতে কেউ কোনোদিন আমার মতো করে তোমাকে ভালোবাসতে পারবে কিনা, কারণ আমার নিজের সবটুকু দিয়ে আমি শুধু তোমাকেই ভালোবেসেছি।</p>
+      <p class="letter-emphasis">আমার চাওয়াটা খুব বড় কিছু না—একটুখানি ভালোবাসা দিলেই আমি মহাখুশি। আমি শুধু চাই, তুমি সারাজীবন আমার হয়েই থাকো।</p>
+      <div class="letter-sign">
+        <span>চিরদিনের অপেক্ষায়,</span>
+        <strong>তোমার আলিফ</strong>
+      </div>
     `
   },
   promise: {
-    badge: '🤝 আজীবনের অঙ্গীকার',
-    title: 'আলিফের প্রতিজ্ঞা',
+    badge: 'LIFELONG VOWS',
+    title: 'প্রতিজ্ঞা',
+    vows: true,
     html: `
-      <p>হয়তো আমি নিখুঁত নই, কিন্তু তোমাকে ভালো রাখার চেষ্টায় আমার কোনো কমতি কখনো থাকবে না।</p>
-      <ul class="promise-list">
-        <li>✨ তোমার প্রতিটি আনন্দে ও কষ্টে ছায়ার মতো পাশে থাকবো।</li>
-        <li>🌙 কোনো ভুল বোঝাবুঝি এলেও তোমার হাত কখনো ছেড়ে দেবো না।</li>
-        <li>🤍 সারাজীবন তোমাকে সম্মান ও ভালোবাসা দিয়ে আগলে রাখবো।</li>
-      </ul>
+      <div class="vows-list">
+        <div class="vow-card">
+          <div class="vow-icon vow-icon-rose" aria-hidden="true">♥</div>
+          <div class="vow-body">
+            <h3>কখনো কষ্ট পেতে দেব না</h3>
+            <p>আলিফ প্রতিজ্ঞা করছে, আমার কোনো কথা বা কাজে আমি কখনো তোমাকে কষ্ট পেতে দেব না, কখনো আঘাত করব না।</p>
+          </div>
+        </div>
+        <div class="vow-card">
+          <div class="vow-icon vow-icon-gold" aria-hidden="true">🦻</div>
+          <div class="vow-body">
+            <h3>তোমার প্রতিটি কথা মেনে চলব</h3>
+            <p>তোমার চাওয়া-পাওয়া, তোমার প্রতিটি কথা সবসময় মন দিয়ে শুনব এবং কখনো তোমার অবাধ্য হব না।</p>
+          </div>
+        </div>
+        <div class="vow-card">
+          <div class="vow-icon vow-icon-blue" aria-hidden="true">🛡️</div>
+          <div class="vow-body">
+            <h3>সবসময় তোমার পাশে থাকব</h3>
+            <p>ভালো সময় হোক বা কঠিন সময়—যখনই তোমার আমাকে প্রয়োজন হবে, তুমি সবসময় আলিফকে তোমার পাশে পাবে।</p>
+          </div>
+        </div>
+        <div class="vow-card">
+          <div class="vow-icon vow-icon-purple" aria-hidden="true">∞</div>
+          <div class="vow-body">
+            <h3>সারাজীবন শুধু তোমাকেই ভালোবাসব</h3>
+            <p>সময়ের সাথে সাথে অনেক কিছু বদলে গেলেও, আফরিনের প্রতি আলিফের ভালোবাসা কখনো বিন্দুমাত্র কমবে না।</p>
+          </div>
+        </div>
+      </div>
     `
   },
   pain: {
-    badge: '🌧️ নীরব অভিমান',
+    badge: 'SILENT LONGING',
     title: 'আলিফের কষ্ট',
     rain: true,
+    painCards: true,
     html: `
-      <p>সবচেয়ে বেশি কষ্ট তখনই লাগে, যখন তোমাকে মন খুলে কিছু বলতে চেয়েও বলতে পারি না—আর দূরত্বটা নীরবে বাড়তে থাকে।</p>
-      <p>তবুও বৃষ্টির মতো এই অভিমানগুলোর শেষে আমি শুধু তোমাকেই খুঁজি, কারণ আমার সব শান্তি তোমার কাছেই বাঁধা।</p>
+      <div class="pain-list">
+        <div class="pain-card">
+          <div class="pain-head">
+            <span class="pain-icon" aria-hidden="true">🔔</span>
+            <h3>বারবার ফোনের দিকে তাকিয়ে থাকা</h3>
+          </div>
+          <p>সারাদিন বারবার ফোনের নোটিফিকেশন চেক করি—এই আশায় যে হয়তো তোমার একটা মেসেজ এসেছে। কিন্তু যখন দেখি স্ক্রিনটা ফাঁকা, তখন বুকের ভেতরটা কেমন যেন ভারী হয়ে যায়।</p>
+        </div>
+        <div class="pain-card">
+          <div class="pain-head">
+            <span class="pain-icon" aria-hidden="true">🌙</span>
+            <h3>ঘুমহীন রাতগুলো</h3>
+          </div>
+          <p>তোমার সাথে কথা না বললে আমার চোখে ঘুম আসে না। রাত ৩টা বেজে যায়, চারপাশটা নিস্তব্ধ হয়ে থাকে, আর আমি শুধু তোমার একটা ছোট্ট মেসেজের অপেক্ষায় জেগে থাকি।</p>
+        </div>
+        <div class="pain-card">
+          <div class="pain-head">
+            <span class="pain-icon" aria-hidden="true">💔</span>
+            <h3>নীরবে ভালোবাসা</h3>
+          </div>
+          <p>তোমার যখন প্রয়োজন হয়, তুমি আলিফকে ঠিকই পাশে পাও। কিন্তু আমার মন খারাপ হলে বা তোমাকে খুব মিস করলে, সেই কষ্টটা বলার মতো কেউ থাকে না। তবুও আমি অভিযোগ করি না—কারণ তোমাকে হারিয়ে ফেলার চেয়ে নীরবে ভালোবাসাই আমার কাছে বেশি দামী।</p>
+        </div>
+        <div class="pain-card">
+          <div class="pain-head">
+            <span class="pain-icon" aria-hidden="true">🌧️</span>
+            <h3>অপেক্ষার চাদরে মোড়ানো অনুভূতি</h3>
+          </div>
+          <p>কখনো কখনো মনে হয়, দূরত্বটা হয়তো শুধু কিলোমিটারে নয়—অভিমানের দেয়ালটাও চুপচাপ উঁচু হচ্ছে। তবুও বৃষ্টির প্রতিটি ফোঁটার মতো আমার প্রার্থনা একটাই: তুমি ভালো থেকো, হাসিমুখে থেকো।</p>
+        </div>
+      </div>
+    `
+  },
+  gallery: {
+    badge: 'GALLERY',
+    title: 'গ্যালারি',
+    gallery: true,
+    html: `
+      <div class="gallery-teaser">
+        <div class="gallery-spark">✨</div>
+        <p class="gallery-main-text">Something bigger is cooking</p>
+        <p class="gallery-sub-text">আমাদের স্মৃতির অ্যালবাম খুব শীঘ্রই আসছে...</p>
+      </div>
+    `
+  },
+  diary: {
+    badge: 'Afrin • ১৯ ডিসেম্বর ২০২৬',
+    title: 'Afrin',
+    diary: true,
+    html: `
+      <div class="diary-sheet">
+        <div class="diary-meta">
+          <span class="diary-date">১৯ ডিসেম্বর ২০২৬</span>
+        </div>
+        <div class="diary-handwriting">
+          <p>আমি ব্যর্থ... তোমাকে আমি অনেক করেও আমার ভালোবাসা বোঝাতে পারিনি। যাই হোক, নিজের খেয়াল রেখো। এটা আমার স্বপ্নের একটা প্রজেক্ট; এটা সবসময় আপডেট হবে। তুমি চাইলে মাঝে মাঝে এসে একটু চোখ বুলিয়ে যেয়ো।</p>
+          <p>এখানেও আরও অনেক কিছু বাকি আছে। হয়তো তোমার-আমার সবকিছু আগের মতোই এবারও শেষ হওয়ার পথে। এবার ১ সপ্তাহও টিকল না... তাই হারিয়ে ফেলার আগে যতটুকু কমপ্লিট হয়েছে, ততটুকুই তোমাকে উপহার হিসেবে দিলাম—উপহার বললে ভুল হবে, উম্ম... তোমাকে উৎসর্গ করলাম। তুমি জানো না, তোমার জন্য কত বড় বড় সারপ্রাইজ অপেক্ষা করছে...</p>
+          <p>মেইল চাইলাম, দিলে না... কিছু একটা মিস করলে।</p>
+        </div>
+      </div>
     `
   }
 };
@@ -86,7 +177,6 @@ const surpriseCards = [
   c2: colorPalettes[i % colorPalettes.length][1]
 }));
 
-// --- 6 Seasons (3s per season cycle, clean label without seconds text) ---
 const SEASONS = [
   { name: 'গ্রীষ্ম', particle: 'sun',   skyTop: '#24132b', skyMid1: '#5c2648', skyMid2: '#c45b48', skyLow: '#f09446', skyHorizon: '#ffd27d', sun: 'radial-gradient(circle, rgba(255, 224, 130, 0.56) 0%, rgba(255, 135, 85, 0.22) 40%, rgba(7, 9, 17, 0) 78%)', accent: '#ffd27d', glow: 'rgba(255, 196, 107, 0.42)', heart: '#ff8fab' },
   { name: 'বর্ষা',  particle: 'rain',  skyTop: '#0b1320', skyMid1: '#15283d', skyMid2: '#22445e', skyLow: '#36687a', skyHorizon: '#6da3a8', sun: 'radial-gradient(circle, rgba(165, 225, 240, 0.25) 0%, rgba(56, 189, 248, 0.08) 55%, rgba(7, 9, 17, 0) 80%)', accent: '#7dd3fc', glow: 'rgba(125, 211, 252, 0.35)', heart: '#90e0ef' },
@@ -122,7 +212,6 @@ setInterval(() => {
   applySeasonTheme(currentSeasonIdx);
 }, SEASON_DURATION_MS);
 
-// --- Sky Canvas ---
 const skyCanvas = document.getElementById('sky-canvas');
 const skyCtx = skyCanvas ? skyCanvas.getContext('2d') : null;
 let stars = [], motes = [], seasonParticles = [];
@@ -225,7 +314,6 @@ function animateSky() {
   requestAnimationFrame(animateSky);
 }
 
-// --- Scene Canvas: Boy & Girl Silhouettes + Drifting Love Hearts ---
 const sceneCanvas = document.getElementById('scene-canvas');
 const sceneCtx = sceneCanvas ? sceneCanvas.getContext('2d') : null;
 const loveHearts = Array.from({ length: 14 }, (_, i) => ({
@@ -318,7 +406,6 @@ function animateScene(now) {
 window.addEventListener('resize', () => { resizeSky(); resizeScene(); });
 resizeSky(); resizeScene(); animateSky(); requestAnimationFrame(animateScene);
 
-// --- Modal Rain & Hearts ---
 const rainCanvas = document.getElementById('rain-canvas');
 const rainCtx = rainCanvas ? rainCanvas.getContext('2d') : null;
 let rainDrops = [], rainFrameId = null;
@@ -355,7 +442,6 @@ function launchHearts() {
   }
 }
 
-// --- Landing Background Music (bg-song.mp3, 67s-114s loop, autoplay + gesture fallback) ---
 const bgAudio = document.getElementById('custom-audio');
 const musicBtn = document.getElementById('music-btn');
 const musicIcon = document.getElementById('music-icon');
@@ -426,7 +512,6 @@ function startLandingAudio(withFade = false) {
   } else syncMusicIcon();
 }
 
-// Prevent external scripts (e.g. gift-loader.js) from swapping custom-audio to a different soft track
 if (bgAudio) {
   const observer = new MutationObserver(() => {
     if (isLockingBgSrc) return;
@@ -489,7 +574,6 @@ document.addEventListener('click', (e) => {
 }, true);
 window.addEventListener('DOMContentLoaded', () => { ensureBgSource(); syncMusicIcon(); startLandingAudio(false); });
 
-// --- Dock ---
 const dock = document.getElementById('liquid-dock');
 const dockItems = Array.from(document.querySelectorAll('.dock-item'));
 let isTouchDragging = false, lastHoveredItem = null;
@@ -523,7 +607,6 @@ if (dock) {
   dock.addEventListener('touchcancel', () => { isTouchDragging = false; resetDockWave(); });
 }
 
-// --- Surprise Player (Swipe/Drag + Center Sync + Image Fix) ---
 const surpriseAudio = document.getElementById('surprise-audio');
 let currentCardIdx = 0, isSlidePlaying = false, isShuffle = false;
 const REPEAT_MODES = ['off', 'all', 'one'];
@@ -900,7 +983,7 @@ function openModal(key) {
     shouldLandingAutoplay = false; pauseLandingAudio(false);
     stopRain(); stopSurprisePlayback(); stopVisualizerLoop();
     if (!overlay || !modalCard || !modalContent) return;
-    modalCard.classList.remove('surprise-mode');
+    modalCard.classList.remove('surprise-mode', 'letter-mode', 'vows-mode', 'pain-mode', 'gallery-mode', 'diary-mode');
     const layer = document.getElementById('heart-burst-layer');
     if (layer) layer.innerHTML = '';
     if (key === 'surprise') {
@@ -908,6 +991,11 @@ function openModal(key) {
     } else {
       const data = storyData[key];
       if (!data) return;
+      modalCard.classList.toggle('letter-mode', Boolean(data.letter));
+      modalCard.classList.toggle('vows-mode', Boolean(data.vows));
+      modalCard.classList.toggle('pain-mode', Boolean(data.painCards));
+      modalCard.classList.toggle('gallery-mode', Boolean(data.gallery));
+      modalCard.classList.toggle('diary-mode', Boolean(data.diary));
       modalContent.innerHTML = `<span class="modal-badge">${data.badge}</span><h2>${data.title}</h2>${data.html}`;
       if (data.rain) setTimeout(startRain, 120);
     }
@@ -920,6 +1008,7 @@ function openModal(key) {
 function closeModal() {
   setDrawerOpen(false);
   overlay?.classList.remove('open'); overlay?.setAttribute('aria-hidden', 'true');
+  modalCard?.classList.remove('letter-mode', 'vows-mode', 'pain-mode', 'gallery-mode', 'diary-mode');
   stopRain(); stopSurprisePlayback(); stopVisualizerLoop();
   shouldLandingAutoplay = true;
   if (!isBgPausedByUser) startLandingAudio(hasUserUnlockedAudio);
