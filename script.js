@@ -31,14 +31,14 @@ const storyData = {
 };
 
 const colorPalettes = [
-  ['#ffbe76', '#ff7994'],
-  ['#a29bfe', '#fd79a8'],
-  ['#55efc4', '#74b9ff'],
-  ['#ffeaa7', '#fab1a0'],
-  ['#81ecec', '#a29bfe'],
-  ['#ff9ff3', '#feca57'],
-  ['#74b9ff', '#ff7675'],
-  ['#f8a5c2', '#f7d794']
+  ['#38bdf8', '#818cf8'],
+  ['#2dd4bf', '#6366f1'],
+  ['#a855f7', '#38bdf8'],
+  ['#60a5fa', '#c084fc'],
+  ['#22d3ee', '#3b82f6'],
+  ['#818cf8', '#e879f9'],
+  ['#34d399', '#0ea5e9'],
+  ['#94a3b8', '#38bdf8']
 ];
 
 const surpriseCards = [
@@ -100,13 +100,13 @@ function animateSky() {
   for (const s of stars) {
     s.alpha += s.speed;
     skyCtx.beginPath(); skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-    skyCtx.fillStyle = `rgba(255, 240, 212, ${0.25 + Math.abs(Math.sin(s.alpha)) * 0.75})`; skyCtx.fill();
+    skyCtx.fillStyle = `rgba(186, 230, 253, ${0.25 + Math.abs(Math.sin(s.alpha)) * 0.7})`; skyCtx.fill();
   }
   for (const m of motes) {
     m.y -= m.vy;
     if (m.y < -10) { m.y = skyCanvas.height + 10; m.x = Math.random() * skyCanvas.width; }
     skyCtx.beginPath(); skyCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-    skyCtx.fillStyle = `rgba(255, 215, 160, ${m.alpha})`; skyCtx.fill();
+    skyCtx.fillStyle = `rgba(125, 211, 252, ${m.alpha})`; skyCtx.fill();
   }
   requestAnimationFrame(animateSky);
 }
@@ -123,7 +123,7 @@ function startRain() {
   rainDrops = Array.from({ length: 48 }, () => ({ x: Math.random() * rainCanvas.width, y: Math.random() * rainCanvas.height, len: Math.random() * 16 + 8, speed: Math.random() * 4 + 3.5 }));
   function drawRain() {
     rainCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
-    rainCtx.strokeStyle = 'rgba(180, 210, 255, 0.25)'; rainCtx.lineWidth = 1.1; rainCtx.beginPath();
+    rainCtx.strokeStyle = 'rgba(125, 211, 252, 0.25)'; rainCtx.lineWidth = 1.1; rainCtx.beginPath();
     for (const d of rainDrops) {
       rainCtx.moveTo(d.x, d.y); rainCtx.lineTo(d.x - 2, d.y + d.len);
       d.y += d.speed; if (d.y > rainCanvas.height) { d.y = -d.len; d.x = Math.random() * rainCanvas.width; }
@@ -137,7 +137,7 @@ function stopRain() { rainCanvas.classList.remove('active'); if (rainFrameId) ca
 function launchHearts() {
   const layer = document.getElementById('heart-burst-layer');
   layer.innerHTML = '';
-  const emojis = ['❤️', '💖', '💗', '✨', '💕'];
+  const emojis = ['🌌', '💠', '✨', '🩵', '🎧'];
   for (let i = 0; i < 16; i++) {
     const span = document.createElement('span'); span.className = 'floating-heart';
     span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
@@ -145,6 +145,126 @@ function launchHearts() {
     layer.appendChild(span);
   }
 }
+
+// --- Landing Background Music Autoplay & Route Lifecycle (Android/iOS safe) ---
+const bgAudio = document.getElementById('bg-loop-audio');
+const AMBIENT_VOLUME = 0.35;
+let shouldLandingAutoplay = true;
+let isLeavingPage = false;
+let hasUserUnlockedAudio = false;
+let bgFadeTimer = null;
+
+function isOnLandingView() {
+  const ov = document.getElementById('modal-overlay');
+  const modalOpen = ov && ov.classList.contains('open');
+  return !modalOpen && !isLeavingPage && document.visibilityState === 'visible';
+}
+
+function pauseLandingAudio() {
+  if (bgFadeTimer) {
+    clearInterval(bgFadeTimer);
+    bgFadeTimer = null;
+  }
+  if (!bgAudio) return;
+  bgAudio.pause();
+}
+
+function fadeInLandingAudio(targetVol = AMBIENT_VOLUME) {
+  if (bgFadeTimer) {
+    clearInterval(bgFadeTimer);
+    bgFadeTimer = null;
+  }
+  if (!bgAudio) return;
+  bgAudio.volume = 0.02;
+  let step = 0;
+  bgFadeTimer = setInterval(() => {
+    step += 1;
+    if (!bgAudio || bgAudio.paused || !isOnLandingView()) {
+      clearInterval(bgFadeTimer);
+      bgFadeTimer = null;
+      return;
+    }
+    bgAudio.volume = Math.min(targetVol, (step / 12) * targetVol);
+    if (step >= 12) {
+      clearInterval(bgFadeTimer);
+      bgFadeTimer = null;
+    }
+  }, 60);
+}
+
+function startLandingAudio(withFade = false) {
+  if (!bgAudio || !shouldLandingAutoplay || !isOnLandingView()) return;
+  bgAudio.loop = true;
+  bgAudio.muted = false;
+  if (!withFade) bgAudio.volume = AMBIENT_VOLUME;
+
+  const playPromise = bgAudio.play();
+  if (playPromise && typeof playPromise.then === 'function') {
+    playPromise
+      .then(() => {
+        if (withFade) fadeInLandingAudio(AMBIENT_VOLUME);
+      })
+      .catch(() => {
+        // Browser blocked autoplay until first user gesture
+      });
+  }
+}
+
+function handleFirstGesture() {
+  hasUserUnlockedAudio = true;
+  if (!shouldLandingAutoplay || !isOnLandingView()) return;
+  if (bgAudio && bgAudio.paused) {
+    startLandingAudio(true);
+  }
+}
+
+document.addEventListener('pointerdown', handleFirstGesture, { passive: true });
+document.addEventListener('touchstart', handleFirstGesture, { passive: true });
+document.addEventListener('keydown', handleFirstGesture, { passive: true });
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    isLeavingPage = true;
+    pauseLandingAudio();
+  } else {
+    isLeavingPage = false;
+    if (shouldLandingAutoplay && hasUserUnlockedAudio) {
+      startLandingAudio(true);
+    }
+  }
+});
+
+window.addEventListener('pagehide', () => {
+  isLeavingPage = true;
+  pauseLandingAudio();
+});
+
+window.addEventListener('pageshow', () => {
+  isLeavingPage = false;
+  if (shouldLandingAutoplay && hasUserUnlockedAudio) {
+    startLandingAudio(true);
+  }
+});
+
+window.addEventListener('beforeunload', () => {
+  isLeavingPage = true;
+  pauseLandingAudio();
+});
+
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('a[href]');
+  if (!link) return;
+  const href = link.getAttribute('href') || '';
+  if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+  isLeavingPage = true;
+  shouldLandingAutoplay = false;
+  pauseLandingAudio();
+}, true);
+
+window.addEventListener('DOMContentLoaded', () => {
+  startLandingAudio(false);
+});
+// -----------------------------------------------------------------------
 
 const dock = document.getElementById('liquid-dock');
 const dockItems = Array.from(document.querySelectorAll('.dock-item'));
@@ -162,10 +282,7 @@ function applyDockWave(clientX) {
     const itemCenter = rect.left + rect.width / 2;
     const distance = Math.abs(clientX - itemCenter);
 
-    if (distance < minDistance) {
-      minDistance = distance;
-      closest = item;
-    }
+    if (distance < minDistance) { minDistance = distance; closest = item; }
 
     if (distance < maxDist) {
       const power = Math.cos((distance / maxDist) * (Math.PI / 2));
@@ -194,49 +311,43 @@ function resetDockWave() {
 }
 
 if (dock) {
-  dock.addEventListener('mousemove', (e) => {
-    if (isTouchDragging) return;
-    applyDockWave(e.clientX);
-  });
+  dock.addEventListener('mousemove', (e) => { if (!isTouchDragging) applyDockWave(e.clientX); });
   dock.addEventListener('mouseleave', resetDockWave);
-
-  dock.addEventListener('touchstart', (e) => {
-    isTouchDragging = true;
-    if (e.touches[0]) applyDockWave(e.touches[0].clientX);
-  }, { passive: false });
-
-  dock.addEventListener('touchmove', (e) => {
-    if (!isTouchDragging) return;
-    e.preventDefault();
-    if (e.touches[0]) applyDockWave(e.touches[0].clientX);
-  }, { passive: false });
-
+  dock.addEventListener('touchstart', (e) => { isTouchDragging = true; if (e.touches[0]) applyDockWave(e.touches[0].clientX); }, { passive: false });
+  dock.addEventListener('touchmove', (e) => { if (!isTouchDragging) return; e.preventDefault(); if (e.touches[0]) applyDockWave(e.touches[0].clientX); }, { passive: false });
   dock.addEventListener('touchend', (e) => {
     if (!isTouchDragging) return;
     isTouchDragging = false;
     const target = lastHoveredItem;
     resetDockWave();
-
-    if (target) {
-      e.preventDefault();
-      target.click();
-    }
+    if (target) { e.preventDefault(); target.click(); }
   });
-
-  dock.addEventListener('touchcancel', () => {
-    isTouchDragging = false;
-    resetDockWave();
-  });
+  dock.addEventListener('touchcancel', () => { isTouchDragging = false; resetDockWave(); });
 }
 
 const surpriseAudio = document.getElementById('surprise-audio');
 let currentCardIdx = 0;
 let isSlidePlaying = false;
+let isShuffle = false;
+const REPEAT_MODES = ['off', 'all', 'one'];
+let repeatModeIdx = 0;
+const SPEEDS = [0.75, 1, 1.25, 1.5];
+let speedIdx = 1;
+let lastVolume = 0.85;
+surpriseAudio.volume = lastVolume;
+
 let visFrameId = null;
 let visAudioCtx = null;
 let visAnalyser = null;
 let visSource = null;
 let visData = null;
+
+function formatTime(sec) {
+  if (!Number.isFinite(sec) || sec < 0) return '00:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
 
 function initVisualizerAudio() {
   try {
@@ -263,50 +374,66 @@ function startVisualizerLoop() {
 
   let phase = 0;
   function draw() {
-    const dpr = window.devicePixelRatio || 1;
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, canvas.clientWidth);
+    const h = Math.max(1, canvas.clientHeight);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
     const card = surpriseCards[currentCardIdx];
-    const grad = ctx.createLinearGradient(0, 0, w, 0);
-    grad.addColorStop(0, card.c1);
-    grad.addColorStop(1, card.c2);
-    ctx.fillStyle = grad;
-
-    const bars = 42;
-    const gap = 4;
-    const barW = Math.max(2, (w - gap * (bars - 1) - 24) / bars);
     let hasLive = false;
     if (visAnalyser && isSlidePlaying) {
       visAnalyser.getByteFrequencyData(visData);
       hasLive = visData.some((v) => v > 2);
     }
 
-    phase += isSlidePlaying ? 0.08 : 0.02;
-    for (let i = 0; i < bars; i++) {
-      let amp = 0.14;
-      if (isSlidePlaying) {
-        if (hasLive) {
-          amp = 0.12 + (visData[i % visData.length] / 255) * 0.85;
-        } else {
-          amp = 0.2 + Math.abs(Math.sin(phase + i * 0.35)) * 0.55 + Math.abs(Math.cos(phase * 1.4 - i * 0.22)) * 0.2;
-        }
-      } else {
-        amp = 0.1 + Math.abs(Math.sin(phase + i * 0.25)) * 0.08;
-      }
-      const bh = Math.max(4, amp * (h - 14));
-      const x = 12 + i * (barW + gap);
-      const y = (h - bh) / 2;
+    phase += isSlidePlaying ? 0.055 : 0.014;
+
+    for (let layer = 0; layer < 2; layer++) {
       ctx.beginPath();
-      ctx.roundRect ? ctx.roundRect(x, y, barW, bh, 4) : ctx.rect(x, y, barW, bh);
-      ctx.fill();
+      const step = 10;
+      for (let x = 0; x <= w + step; x += step) {
+        const normX = x / Math.max(1, w);
+        const bin = visData ? visData[Math.floor(normX * (visData.length - 1))] / 255 : 0.35;
+        const energy = isSlidePlaying ? (hasLive ? 0.25 + bin * 0.95 : 0.72) : 0.22;
+        const amp = (layer === 0 ? 15 : 10) * energy;
+        const y = h * 0.45 + Math.sin(x * 0.022 + phase * (layer === 0 ? 1 : -1.2) + layer * 1.6) * amp;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = layer === 0 ? card.c1 : card.c2;
+      ctx.globalAlpha = layer === 0 ? 0.85 : 0.52;
+      ctx.lineWidth = layer === 0 ? 2.2 : 1.4;
+      ctx.stroke();
     }
+    ctx.globalAlpha = 1;
+
+    const bars = Math.max(36, Math.floor(w / 14));
+    const gap = 4;
+    const barW = Math.max(2, (w - gap * (bars - 1) - 24) / bars);
+    const grad = ctx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, card.c1);
+    grad.addColorStop(1, card.c2);
+    ctx.fillStyle = grad;
+
+    for (let i = 0; i < bars; i++) {
+      let amp = 0.08;
+      if (isSlidePlaying) {
+        if (hasLive) amp = 0.1 + (visData[i % visData.length] / 255) * 0.72;
+        else amp = 0.16 + Math.abs(Math.sin(phase * 1.6 + i * 0.28)) * 0.42;
+      }
+      const bh = Math.max(2, amp * (h * 0.4));
+      const x = 12 + i * (barW + gap);
+      const y = h - bh - 4;
+      ctx.globalAlpha = 0.46;
+      ctx.fillRect(x, y, barW, bh);
+    }
+    ctx.globalAlpha = 1;
+
     visFrameId = requestAnimationFrame(draw);
   }
   draw();
@@ -324,6 +451,13 @@ function applyDynamicColors(idx) {
   modalCard.style.setProperty('--dyn-2', card.c2);
 }
 
+function setDrawerOpen(open) {
+  const drawer = document.getElementById('pl-drawer');
+  const backdrop = document.getElementById('pl-drawer-backdrop');
+  if (drawer) drawer.classList.toggle('open', open);
+  if (backdrop) backdrop.classList.toggle('open', open);
+}
+
 function updatePlaylistUI() {
   const card = surpriseCards[currentCardIdx];
   applyDynamicColors(currentCardIdx);
@@ -334,20 +468,47 @@ function updatePlaylistUI() {
     el.classList.toggle('playing', isSlidePlaying && i === currentCardIdx);
   });
 
+  document.querySelectorAll('.pl-drawer-item').forEach((el) => {
+    el.classList.toggle('active', Number(el.dataset.idx) === currentCardIdx);
+  });
+
   const thumb = document.getElementById('pl-now-thumb');
   const title = document.getElementById('pl-now-title');
   const sub = document.getElementById('pl-now-sub');
   const mainBtn = document.getElementById('pl-play-main');
+  const shuffleBtn = document.getElementById('pl-shuffle-btn');
+  const repeatBtn = document.getElementById('pl-repeat-btn');
+  const repeatBadge = document.getElementById('pl-repeat-badge');
+  const speedBtn = document.getElementById('pl-speed-btn');
+  const muteBtn = document.getElementById('pl-mute-btn');
+  const volSlider = document.getElementById('pl-vol-slider');
 
-  if (thumb) thumb.src = card.image;
+  if (thumb) { thumb.classList.remove('is-broken'); thumb.src = card.image; thumb.alt = card.shortTitle; }
   if (title) title.textContent = card.shortTitle;
-  if (sub) sub.textContent = `ট্র্যাক ${currentCardIdx + 1} / ${surpriseCards.length}`;
+  if (sub) sub.textContent = `${currentCardIdx + 1} / ${surpriseCards.length}`;
   if (mainBtn) mainBtn.textContent = isSlidePlaying ? '⏸' : '▶';
 
+  if (shuffleBtn) shuffleBtn.classList.toggle('is-active', isShuffle);
+  const mode = REPEAT_MODES[repeatModeIdx];
+  if (repeatBtn) repeatBtn.classList.toggle('is-active', mode !== 'off');
+  if (repeatBadge) repeatBadge.textContent = mode === 'one' ? '1' : '';
+
+  if (speedBtn) speedBtn.textContent = `${SPEEDS[speedIdx]}x`;
+  const isMuted = surpriseAudio.muted || surpriseAudio.volume === 0;
+  if (muteBtn) { muteBtn.textContent = isMuted ? '🔇' : '🔊'; muteBtn.classList.toggle('is-active', isMuted); }
+  if (volSlider) volSlider.value = String(isMuted ? 0 : Math.round(surpriseAudio.volume * 100));
+
   const activeCard = document.querySelector(`.pl-card[data-idx="${currentCardIdx}"]`);
-  if (activeCard) {
-    activeCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  if (activeCard) activeCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+}
+
+function getNextIndex(step = 1) {
+  if (isShuffle && surpriseCards.length > 1) {
+    let next = currentCardIdx;
+    while (next === currentCardIdx) next = Math.floor(Math.random() * surpriseCards.length);
+    return next;
   }
+  return (currentCardIdx + step + surpriseCards.length) % surpriseCards.length;
 }
 
 function stopSurprisePlayback() {
@@ -357,13 +518,7 @@ function stopSurprisePlayback() {
 }
 
 function playTrack(idx) {
-  const bgAudio = document.getElementById('bg-loop-audio');
-  if (bgAudio && !bgAudio.paused) {
-    bgAudio.pause();
-    const musicIcon = document.getElementById('music-icon');
-    if (musicIcon) musicIcon.textContent = '▶';
-  }
-
+  pauseLandingAudio();
   initVisualizerAudio();
   currentCardIdx = (idx + surpriseCards.length) % surpriseCards.length;
   const card = surpriseCards[currentCardIdx];
@@ -372,29 +527,62 @@ function playTrack(idx) {
     surpriseAudio.src = card.songSrc;
     surpriseAudio.currentTime = 0;
   }
+  surpriseAudio.playbackRate = SPEEDS[speedIdx];
   isSlidePlaying = true;
   surpriseAudio.play().catch(() => {});
   updatePlaylistUI();
 }
 
+function replayCurrentTrack() {
+  pauseLandingAudio();
+  initVisualizerAudio();
+  const card = surpriseCards[currentCardIdx];
+  if (surpriseAudio.getAttribute('src') !== card.songSrc) surpriseAudio.src = card.songSrc;
+  surpriseAudio.currentTime = 0;
+  surpriseAudio.playbackRate = SPEEDS[speedIdx];
+  isSlidePlaying = true;
+
+  const fill = document.getElementById('pl-progress-fill');
+  if (fill) fill.style.width = '0%';
+  const curEl = document.getElementById('pl-time-current');
+  if (curEl) curEl.textContent = '00:00';
+
+  const replayBtn = document.getElementById('pl-replay-btn');
+  if (replayBtn) { replayBtn.classList.remove('replaying'); void replayBtn.offsetWidth; replayBtn.classList.add('replaying'); }
+
+  surpriseAudio.play().catch(() => {});
+  updatePlaylistUI();
+}
+
 function toggleMainPlay() {
-  if (isSlidePlaying) {
-    stopSurprisePlayback();
-  } else {
-    playTrack(currentCardIdx);
+  if (isSlidePlaying) stopSurprisePlayback();
+  else playTrack(currentCardIdx);
+}
+
+function syncTimelineUI() {
+  const fill = document.getElementById('pl-progress-fill');
+  const curEl = document.getElementById('pl-time-current');
+  const durEl = document.getElementById('pl-time-duration');
+  const dur = surpriseAudio.duration;
+  const cur = surpriseAudio.currentTime || 0;
+
+  if (curEl) curEl.textContent = formatTime(cur);
+  if (durEl) durEl.textContent = formatTime(dur);
+  if (fill) {
+    const pct = Number.isFinite(dur) && dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
+    fill.style.width = `${pct}%`;
   }
 }
 
-surpriseAudio.addEventListener('timeupdate', () => {
-  const fill = document.getElementById('pl-progress-fill');
-  if (!fill || !surpriseAudio.duration || isNaN(surpriseAudio.duration)) return;
-  const pct = Math.min(100, Math.max(0, (surpriseAudio.currentTime / surpriseAudio.duration) * 100));
-  fill.style.width = `${pct}%`;
-});
+surpriseAudio.addEventListener('timeupdate', syncTimelineUI);
+surpriseAudio.addEventListener('loadedmetadata', syncTimelineUI);
 
 surpriseAudio.addEventListener('ended', () => {
   if (!isSlidePlaying) return;
-  playTrack((currentCardIdx + 1) % surpriseCards.length);
+  const mode = REPEAT_MODES[repeatModeIdx];
+  if (mode === 'one') { replayCurrentTrack(); return; }
+  if (mode === 'off' && !isShuffle && currentCardIdx === surpriseCards.length - 1) { stopSurprisePlayback(); return; }
+  playTrack(getNextIndex(1));
 });
 
 function renderSurpriseModal() {
@@ -413,23 +601,26 @@ function renderSurpriseModal() {
     </div>
   `).join('');
 
+  const drawerItemsHtml = surpriseCards.map((c, idx) => `
+    <button type="button" class="pl-drawer-item ${idx === currentCardIdx ? 'active' : ''}" data-idx="${idx}" style="--c1:${c.c1};--c2:${c.c2};">
+      <span class="pl-drawer-num">${String(idx + 1).padStart(2, '0')}</span>
+      <span class="pl-drawer-name">${c.shortTitle}</span>
+    </button>
+  `).join('');
+
   const cur = surpriseCards[currentCardIdx];
   modalContent.innerHTML = `
-    <div class="pl-header">
-      <div>
-        <div class="pl-header-title">আফরিনের জন্য সারপ্রাইজ</div>
-        <div class="pl-header-sub">মোট ${surpriseCards.length}টি ভালোবাসার গান</div>
+    <div class="pl-top-zone">
+      <button type="button" class="pl-drawer-btn" id="pl-drawer-open" aria-label="গান তালিকা খুলুন">☰</button>
+      <div class="pl-visualizer-wrap">
+        <canvas id="pl-visualizer"></canvas>
       </div>
     </div>
 
-    <div class="pl-visualizer-wrap">
-      <canvas id="pl-visualizer"></canvas>
-    </div>
-
     <div class="pl-carousel-wrap">
-      <button class="pl-nav-btn prev" id="pl-scroll-prev" aria-label="বামে স্ক্রল">‹</button>
+      <button type="button" class="pl-nav-btn prev" id="pl-scroll-prev" aria-label="বামে স্ক্রল">‹</button>
       <div class="pl-track-row" id="pl-track-row">${cardsHtml}</div>
-      <button class="pl-nav-btn next" id="pl-scroll-next" aria-label="ডানে স্ক্রল">›</button>
+      <button type="button" class="pl-nav-btn next" id="pl-scroll-next" aria-label="ডানে স্ক্রল">›</button>
     </div>
 
     <div class="pl-dock">
@@ -438,55 +629,120 @@ function renderSurpriseModal() {
           <img class="pl-thumb" id="pl-now-thumb" src="${cur.image}" alt="${cur.shortTitle}" />
           <div>
             <div class="pl-now-title" id="pl-now-title">${cur.shortTitle}</div>
-            <div class="pl-now-sub" id="pl-now-sub">ট্র্যাক ${currentCardIdx + 1} / ${surpriseCards.length}</div>
+            <div class="pl-now-sub" id="pl-now-sub">${currentCardIdx + 1} / ${surpriseCards.length}</div>
           </div>
         </div>
         <div class="pl-controls">
+          <button class="pl-ctrl-btn" id="pl-shuffle-btn" title="Shuffle" aria-label="শাফল">🔀</button>
+          <button class="pl-ctrl-btn pl-replay-btn" id="pl-replay-btn" title="Replay (R)" aria-label="আবার চালান">↺</button>
           <button class="pl-ctrl-btn" id="pl-prev-btn" aria-label="আগের গান">⏮</button>
           <button class="pl-ctrl-btn pl-play-main" id="pl-play-main" aria-label="প্লে বা পজ">▶</button>
           <button class="pl-ctrl-btn" id="pl-next-btn" aria-label="পরের গান">⏭</button>
+          <button class="pl-ctrl-btn" id="pl-repeat-btn" title="Repeat" aria-label="রিপিট">🔁<span class="pl-repeat-badge" id="pl-repeat-badge"></span></button>
+          <div class="pl-vol-group">
+            <button class="pl-ctrl-btn" id="pl-mute-btn" title="Mute (M)" aria-label="মিউট">🔊</button>
+            <input class="pl-vol-slider" id="pl-vol-slider" type="range" min="0" max="100" value="85" aria-label="ভলিউম" />
+          </div>
+          <button class="pl-ctrl-btn pl-speed-btn" id="pl-speed-btn" title="Playback Speed" aria-label="স্পিড">1x</button>
         </div>
       </div>
-      <div class="pl-progress-track" id="pl-progress-track">
-        <div class="pl-progress-fill" id="pl-progress-fill"></div>
+      <div class="pl-timeline">
+        <span class="pl-time" id="pl-time-current">00:00</span>
+        <div class="pl-progress-track" id="pl-progress-track">
+          <div class="pl-progress-fill" id="pl-progress-fill"></div>
+        </div>
+        <span class="pl-time" id="pl-time-duration">00:00</span>
       </div>
     </div>
+
+    <div class="pl-drawer-backdrop" id="pl-drawer-backdrop"></div>
+    <aside class="pl-drawer" id="pl-drawer" aria-label="গান তালিকা">
+      <div class="pl-drawer-head">
+        <div class="pl-drawer-title">গানের তালিকা (${surpriseCards.length})</div>
+        <button type="button" class="pl-drawer-close" id="pl-drawer-close" aria-label="তালিকা বন্ধ করুন">✕</button>
+      </div>
+      <div class="pl-drawer-list">${drawerItemsHtml}</div>
+    </aside>
   `;
 
+  document.querySelectorAll('.pl-card img, #pl-now-thumb').forEach((img) => {
+    img.addEventListener('error', () => img.classList.add('is-broken'), { once: true });
+  });
+
+  document.getElementById('pl-drawer-open').addEventListener('click', () => setDrawerOpen(true));
+  document.getElementById('pl-drawer-close').addEventListener('click', () => setDrawerOpen(false));
+  document.getElementById('pl-drawer-backdrop').addEventListener('click', () => setDrawerOpen(false));
+
+  document.querySelectorAll('.pl-drawer-item').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.idx);
+      setDrawerOpen(false);
+      playTrack(idx);
+    });
+  });
+
   const row = document.getElementById('pl-track-row');
-  document.getElementById('pl-scroll-prev').addEventListener('click', () => row.scrollBy({ left: -240, behavior: 'smooth' }));
-  document.getElementById('pl-scroll-next').addEventListener('click', () => row.scrollBy({ left: 240, behavior: 'smooth' }));
+  document.getElementById('pl-scroll-prev').addEventListener('click', () => playTrack(getNextIndex(-1)));
+  document.getElementById('pl-scroll-next').addEventListener('click', () => playTrack(getNextIndex(1)));
+
+  let isDown = false, hasDragged = false, startX = 0, scrollLeft = 0;
+  row.addEventListener('mousedown', (e) => { isDown = true; hasDragged = false; row.classList.add('dragging'); startX = e.pageX - row.offsetLeft; scrollLeft = row.scrollLeft; });
+  row.addEventListener('mouseleave', () => { isDown = false; row.classList.remove('dragging'); });
+  row.addEventListener('mouseup', () => { isDown = false; row.classList.remove('dragging'); setTimeout(() => { hasDragged = false; }, 0); });
+  row.addEventListener('mousemove', (e) => {
+    if (!isDown) return;
+    e.preventDefault();
+    const x = e.pageX - row.offsetLeft;
+    if (Math.abs(x - startX) > 6) hasDragged = true;
+    row.scrollLeft = scrollLeft - (x - startX) * 1.4;
+  });
 
   document.querySelectorAll('.pl-card').forEach((el) => {
     el.addEventListener('click', () => {
+      if (hasDragged) return;
       const idx = Number(el.dataset.idx);
       if (idx === currentCardIdx && isSlidePlaying) stopSurprisePlayback();
       else playTrack(idx);
     });
   });
 
+  document.getElementById('pl-shuffle-btn').addEventListener('click', () => { isShuffle = !isShuffle; updatePlaylistUI(); });
+  document.getElementById('pl-replay-btn').addEventListener('click', replayCurrentTrack);
   document.getElementById('pl-play-main').addEventListener('click', toggleMainPlay);
-  document.getElementById('pl-prev-btn').addEventListener('click', () => playTrack(currentCardIdx - 1));
-  document.getElementById('pl-next-btn').addEventListener('click', () => playTrack(currentCardIdx + 1));
+  document.getElementById('pl-prev-btn').addEventListener('click', () => playTrack(getNextIndex(-1)));
+  document.getElementById('pl-next-btn').addEventListener('click', () => playTrack(getNextIndex(1)));
+  document.getElementById('pl-repeat-btn').addEventListener('click', () => { repeatModeIdx = (repeatModeIdx + 1) % REPEAT_MODES.length; updatePlaylistUI(); });
+
+  document.getElementById('pl-mute-btn').addEventListener('click', () => {
+    if (surpriseAudio.muted || surpriseAudio.volume === 0) { surpriseAudio.muted = false; surpriseAudio.volume = lastVolume || 0.85; }
+    else { lastVolume = surpriseAudio.volume; surpriseAudio.muted = true; }
+    updatePlaylistUI();
+  });
+
+  document.getElementById('pl-vol-slider').addEventListener('input', (e) => {
+    const v = Number(e.target.value) / 100;
+    surpriseAudio.muted = v === 0;
+    surpriseAudio.volume = v;
+    if (v > 0) lastVolume = v;
+    updatePlaylistUI();
+  });
+
+  document.getElementById('pl-speed-btn').addEventListener('click', () => {
+    speedIdx = (speedIdx + 1) % SPEEDS.length;
+    surpriseAudio.playbackRate = SPEEDS[speedIdx];
+    updatePlaylistUI();
+  });
 
   document.getElementById('pl-progress-track').addEventListener('click', (e) => {
-    if (!surpriseAudio.duration) return;
+    if (!Number.isFinite(surpriseAudio.duration) || surpriseAudio.duration <= 0) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
     surpriseAudio.currentTime = ratio * surpriseAudio.duration;
+    syncTimelineUI();
   });
 
-  let isDown = false, startX = 0, scrollLeft = 0;
-  row.addEventListener('mousedown', (e) => { isDown = true; row.classList.add('dragging'); startX = e.pageX - row.offsetLeft; scrollLeft = row.scrollLeft; });
-  row.addEventListener('mouseleave', () => { isDown = false; row.classList.remove('dragging'); });
-  row.addEventListener('mouseup', () => { isDown = false; row.classList.remove('dragging'); });
-  row.addEventListener('mousemove', (e) => {
-    if (!isDown) return;
-    e.preventDefault();
-    const x = e.pageX - row.offsetLeft;
-    row.scrollLeft = scrollLeft - (x - startX) * 1.4;
-  });
-
+  updatePlaylistUI();
+  syncTimelineUI();
   startVisualizerLoop();
   launchHearts();
 }
@@ -497,15 +753,17 @@ const modalCard = document.getElementById('modal-card');
 const closeBtn = document.getElementById('modal-close');
 
 function openModal(key) {
+  shouldLandingAutoplay = false;
+  pauseLandingAudio();
+
   stopRain();
   stopSurprisePlayback();
   stopVisualizerLoop();
   modalCard.classList.remove('surprise-mode');
   document.getElementById('heart-burst-layer').innerHTML = '';
 
-  if (key === 'surprise') {
-    renderSurpriseModal();
-  } else {
+  if (key === 'surprise') renderSurpriseModal();
+  else {
     const data = storyData[key];
     if (!data) return;
     modalContent.innerHTML = `<span class="modal-badge">${data.badge}</span><h2>${data.title}</h2>${data.html}`;
@@ -516,18 +774,24 @@ function openModal(key) {
 }
 
 function closeModal() {
+  setDrawerOpen(false);
   overlay.classList.remove('open');
   overlay.setAttribute('aria-hidden', 'true');
   stopRain();
   stopSurprisePlayback();
   stopVisualizerLoop();
+
+  shouldLandingAutoplay = true;
+  startLandingAudio(hasUserUnlockedAudio);
 }
 
 dockItems.forEach((item) => item.addEventListener('click', (e) => {
   if (item.tagName === 'A' && item.getAttribute('href')) {
+    isLeavingPage = true;
+    shouldLandingAutoplay = false;
+    pauseLandingAudio();
     return;
   }
-
   const icon = item.querySelector('.dock-icon'), ripple = document.createElement('span');
   ripple.className = 'ripple';
   const rect = icon.getBoundingClientRect(), size = Math.max(rect.width, rect.height);
@@ -542,10 +806,16 @@ dockItems.forEach((item) => item.addEventListener('click', (e) => {
 closeBtn.addEventListener('click', closeModal);
 overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Escape') {
+    const drawer = document.getElementById('pl-drawer');
+    if (drawer && drawer.classList.contains('open')) { setDrawerOpen(false); return; }
+    closeModal();
+  }
   if (overlay.classList.contains('open') && modalCard.classList.contains('surprise-mode')) {
-    if (e.key === 'ArrowRight') playTrack(currentCardIdx + 1);
-    if (e.key === 'ArrowLeft') playTrack(currentCardIdx - 1);
+    if (e.key === 'ArrowRight') playTrack(getNextIndex(1));
+    if (e.key === 'ArrowLeft') playTrack(getNextIndex(-1));
+    if (e.key === 'r' || e.key === 'R') replayCurrentTrack();
+    if (e.key === 'm' || e.key === 'M') document.getElementById('pl-mute-btn')?.click();
     if (e.key === ' ') { e.preventDefault(); toggleMainPlay(); }
   }
 });
